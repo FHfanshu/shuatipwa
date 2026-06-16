@@ -84,5 +84,6 @@ src/
 - ~~`textParser.ts` 和 `import.ts` 中 `inferQuestionType` / `inferRawQuestionType` 逻辑重复~~ ✅ 已统一到 domain/questionParser.ts
 - ~~`utils/export.ts` 和 `utils/import.ts` 仍直接调用 db~~ ✅ 已迁到 importService/exportService，DB 操作通过 repo
 - ~~`utils/ai.ts` 仍为 Infrastructure 层，待迁到 services/aiService~~ ✅ 已迁到 aiService，QuestionCard 不再直接调用 repo/ai
-- `HomePage.tsx` 的 `useLiveQuery` 仍用原始 db 调用（需要保留以支持响应式更新）
+- ~~`HomePage.tsx` 的 `useLiveQuery` 仍用原始 db 调用（需要保留以支持响应式更新）~~ ✅ 已迁到 repo（useLiveQuery 调用 repo 函数，保留响应式）
+- ~~`BanksPage.tsx` 的 `useLiveQuery` 仍用原始 db 调用~~ ✅ 已迁到 repo
 

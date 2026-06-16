@@ -26,5 +26,10 @@ dist-ssr
 # Claude audit files
 .claude/audit*
 
+# Local dev docs (not for commit)
+docs/dev-*
+docs/design-audit*.md
+AGENTS.md
+
 # Local importable question bank files
 question_banks/

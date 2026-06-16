@@ -85,10 +85,13 @@ tests/
 | 主题/配色 | `tests/contexts/ThemeContext.test.tsx` |
 | 模型选择 | `tests/components/ModelSelect.test.tsx` |
 | 题目总览筛选 | `tests/components/QuestionOverview.test.tsx` |
+| QuestionCard 组件 | `tests/components/QuestionCard.test.tsx` |
+| 选项解析（optionExplanations） | fixture + `tests/domain/textParser.test.ts` + `tests/services/importService.test.ts` + `tests/components/QuestionCard.test.tsx` |
 | 工具函数 | `tests/utils/helper.test.ts` |
 | 首页统计 | `tests/pages/HomePage.test.ts` |
 | 导入错误分类 | `tests/pages/ImportPage.test.ts` |
 | 做题页面纯函数 | `tests/pages/PracticePage.test.ts` |
+| 题库页练习模式 | `tests/pages/BanksPage.test.tsx` |
 | PWA 更新 | 手动验证记录 |
 
 ## 回归样例规则
