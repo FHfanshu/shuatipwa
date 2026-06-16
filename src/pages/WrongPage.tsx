@@ -3,7 +3,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useState } from 'react';
 import QuestionCard from '../components/QuestionCard';
 import Icon from '../components/Icon';
-import { getWrongBookQuestions, type WrongQuestionListItem } from '../services/wrongQuestionService';
+import { getWrongBookQuestions } from '../services/wrongQuestionService';
 
 export default function WrongPage() {
   const { bankId } = useParams<{ bankId: string }>();
