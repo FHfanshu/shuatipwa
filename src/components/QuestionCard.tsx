@@ -1,8 +1,8 @@
 import { useState, useEffect, useRef, useMemo } from 'react';
 import type { Question, AnswerStatus } from '../types';
-import { checkAnswer } from '../utils/helper';
+import { checkAnswer } from '../domain/answerJudge';
 import { loadCachedExplanation, generateExplanation, generateGuidance, type GuidanceChatMessage } from '../services/aiService';
-import { upsertRecord } from '../repositories/recordRepo';
+import { savePracticeAnswer } from '../services/practiceAnswerService';
 import { isFavorited, toggleFavorite as toggleFavoriteRepo } from '../repositories/favoriteRepo';
 import Icon from './Icon';
 import ReactMarkdown from 'react-markdown';
@@ -43,6 +43,7 @@ export default function QuestionCard({ question, bankId, index, total, counterTe
   const [aiLoading, setAiLoading] = useState(false);
   const [aiError, setAiError] = useState('');
   const [showExplanation, setShowExplanation] = useState(false);
+  const [activeOptionExplanation, setActiveOptionExplanation] = useState<{ questionId: string; key: string } | null>(null);
   const [aiCacheId, setAiCacheId] = useState<number | null>(null);
   const [saveError, setSaveError] = useState('');
   const [savingRecord, setSavingRecord] = useState(false);
@@ -83,6 +84,12 @@ export default function QuestionCard({ question, bankId, index, total, counterTe
   const hasAnswer = question.answer.length > 0;
   const hasValidOptions = question.type !== 'single' && question.type !== 'multiple' ? true : optionEntries.length > 0;
   const isQuestionReady = hasAnswer && hasValidOptions;
+  const canOpenImportedOptionExplanation = submitted && showAnswerImmediately;
+  const hasImportedOptionExplanations = canOpenImportedOptionExplanation && question.optionExplanations && Object.keys(question.optionExplanations).length > 0;
+  const activeOptionExplanationKey = activeOptionExplanation?.questionId === question.id ? activeOptionExplanation.key : null;
+  const activeOptionExplanationText = activeOptionExplanationKey
+    ? question.optionExplanations?.[activeOptionExplanationKey] ?? ''
+    : '';
   const typeMeta = {
     single: {
       label: '单选题',
@@ -169,7 +176,7 @@ export default function QuestionCard({ question, bankId, index, total, counterTe
     setSavingRecord(true);
     setSaveError('');
     try {
-      const nextId = await upsertRecord(
+      const nextId = await savePracticeAnswer(
         { bankId, questionId: question.id, userAnswer: answer, status: nextStatus, timestamp },
         recordIdRef.current
       );
@@ -195,6 +202,14 @@ export default function QuestionCard({ question, bankId, index, total, counterTe
         prev.includes(opt) ? prev.filter(a => a !== opt) : [...prev, opt]
       );
     }
+  };
+
+  const handleOptionAction = (opt: string) => {
+    if (canOpenImportedOptionExplanation) {
+      setActiveOptionExplanation({ questionId: question.id, key: opt });
+      return;
+    }
+    toggleOption(opt);
   };
 
   const handleSubmit = () => {
@@ -254,6 +269,7 @@ export default function QuestionCard({ question, bankId, index, total, counterTe
     submittedAnswerRef.current = [];
     setSaveError('');
     setSavingRecord(false);
+    setActiveOptionExplanation(null);
     closeGuidance();
     closeExplanation();
     onStateReset?.();
@@ -414,7 +430,7 @@ export default function QuestionCard({ question, bankId, index, total, counterTe
         <button
           onClick={toggleFavorite}
           disabled={favoriteSaving}
-          className="active:scale-90 transition-transform text-accent disabled:opacity-50"
+          className="active:scale-95 transition-transform text-accent disabled:opacity-50"
           title={isFavorite ? '取消收藏' : '收藏'}
         >
           <Icon name={isFavorite ? 'star' : 'star-empty'} size={24} />
@@ -444,6 +460,7 @@ export default function QuestionCard({ question, bankId, index, total, counterTe
           {optionEntries.map(([key, value]) => {
             const selected = userAnswer.includes(key);
             const isCorrect = question.answer.includes(key);
+            const isActiveExplanation = activeOptionExplanationKey === key;
             let optionClass = 'border-border-default bg-bg-card hover:border-accent/40';
 
             if (submitted && showAnswerImmediately) {
@@ -462,16 +479,23 @@ export default function QuestionCard({ question, bankId, index, total, counterTe
               optionClass = 'border-accent bg-accent/10 text-accent ring-2 ring-accent/20';
             }
 
+            if (isActiveExplanation) {
+              optionClass += ' !border-l-[3px] !border-l-accent';
+            }
+
             return (
               <button
                 key={key}
-                onClick={() => toggleOption(key)}
-                disabled={submitted || !isQuestionReady}
+                onClick={() => handleOptionAction(key)}
+                disabled={!isQuestionReady || (submitted && !canOpenImportedOptionExplanation)}
                 aria-label={`${key}. ${value}`}
                 className={`w-full text-left px-4 py-3 rounded-xl border-2 transition-all flex items-start gap-3 ${optionClass}`}
               >
                 <span className="font-bold text-sm mt-0.5 shrink-0">{key}</span>
-                <span className="text-sm leading-relaxed">{value}</span>
+                <span className="text-sm leading-relaxed flex-1">{value}</span>
+                {hasImportedOptionExplanations && (
+                  <Icon name="lightbulb" size={14} className={`mt-0.5 shrink-0 ${isActiveExplanation ? 'text-accent' : 'text-text-muted/50'}`} />
+                )}
               </button>
             );
           })}
@@ -484,6 +508,7 @@ export default function QuestionCard({ question, bankId, index, total, counterTe
           {[{ key: 'true', label: '正确' }, { key: 'false', label: '错误' }].map(({ key, label }) => {
             const selected = userAnswer.includes(key);
             const isCorrect = question.answer.includes(key);
+            const isActiveExplanation = activeOptionExplanationKey === key;
             let cls = 'border-border-default bg-bg-card text-text-primary';
             if (submitted && showAnswerImmediately) {
               if (isCorrect) cls = 'border-emerald-500/70 bg-emerald-500/10 text-text-primary';
@@ -494,18 +519,48 @@ export default function QuestionCard({ question, bankId, index, total, counterTe
             } else if (selected) {
               cls = 'border-accent bg-accent/10 ring-2 ring-accent/20';
             }
+            if (isActiveExplanation) {
+              cls += ' !border-l-[3px] !border-l-accent';
+            }
             return (
               <button
                 key={key}
-                onClick={() => toggleOption(key)}
-                disabled={submitted || !isQuestionReady}
+                onClick={() => handleOptionAction(key)}
+                disabled={!isQuestionReady || (submitted && !canOpenImportedOptionExplanation)}
                 className={`py-4 rounded-xl border-2 text-base font-medium transition-all flex items-center justify-center gap-2 ${cls}`}
               >
                 <Icon name={key === 'true' ? 'check' : 'x'} size={18} />
                 {label}
+                {hasImportedOptionExplanations && (
+                  <Icon name="lightbulb" size={14} className={isActiveExplanation ? 'text-accent' : 'text-text-muted/50'} />
+                )}
               </button>
             );
           })}
+        </div>
+      )}
+
+      {submitted && showAnswerImmediately && activeOptionExplanationKey && (
+        <div
+          data-testid="option-explanation-card"
+          className="mb-4 rounded-xl border border-accent/25 bg-accent/5 px-4 py-3"
+        >
+          <div className="flex items-center justify-between mb-2">
+            <div className="flex items-center gap-1.5 text-xs font-semibold text-accent">
+              <Icon name="lightbulb" size={13} />
+              选项 {activeOptionExplanationKey} 解析
+            </div>
+            <button
+              onClick={() => setActiveOptionExplanation(null)}
+              className="p-0.5 active:bg-accent/10 rounded"
+              aria-label="关闭选项解析"
+            >
+              <Icon name="x" size={14} className="text-text-muted" />
+            </button>
+          </div>
+          <div className="prose prose-sm max-w-none text-sm leading-relaxed text-text-primary">
+            <ReactMarkdown>{activeOptionExplanationText || '暂无该选项解析。'}</ReactMarkdown>
+          </div>
         </div>
       )}
 
@@ -593,7 +648,7 @@ export default function QuestionCard({ question, bankId, index, total, counterTe
           )}
 
           {!isSelfGrade && (
-            <div className={`flex items-center gap-2 px-4 py-3 rounded-xl transition-all duration-200 ${status === 'correct' ? 'bg-emerald-500/15 text-emerald-500 animate-[fadeOut_0.4s_ease-in_0.05s_forwards]' : 'bg-red-500/10 text-red-500'}`}>
+            <div className={`flex items-center gap-2 px-4 py-3 rounded-xl transition-all duration-200 ${status === 'correct' ? 'bg-emerald-500/15 text-emerald-500 animate-[fade-out_0.4s_ease-in_0.05s_forwards]' : 'bg-red-500/10 text-red-500'}`}>
               <Icon name={status === 'correct' ? 'check-circle' : 'x-circle'} size={20} />
               <span className="font-medium">{status === 'correct' ? '正确' : '回答错误'}</span>
               {status === 'wrong' && (
@@ -651,7 +706,7 @@ export default function QuestionCard({ question, bankId, index, total, counterTe
       {/* 解析悬浮窗 */}
       {showExplanation && question.explanation && (
         <div className="fixed inset-0 z-[100] flex items-end justify-center" onClick={closeExplanation}>
-          <div className="absolute inset-0 bg-slate-950/55" />
+          <div className="absolute inset-0 bg-overlay" />
           <div
             className="relative bg-bg-card rounded-t-2xl w-full max-w-3xl h-[60vh] flex flex-col animate-slide-up border-t border-border-subtle"
             onClick={e => e.stopPropagation()}
@@ -677,7 +732,7 @@ export default function QuestionCard({ question, bankId, index, total, counterTe
       {/* AI 解析悬浮窗 */}
       {(aiExplanation || aiLoading || aiError) && (
         <div className="fixed inset-0 z-[100] flex items-end justify-center" onClick={closeExplanation}>
-          <div className="absolute inset-0 bg-slate-950/55" />
+          <div className="absolute inset-0 bg-overlay" />
           <div
             className="relative bg-bg-card rounded-t-2xl w-full max-w-3xl h-[60vh] flex flex-col animate-slide-up border-t border-border-subtle"
             onClick={e => e.stopPropagation()}
