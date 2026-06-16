@@ -1,7 +1,8 @@
 import { useMemo, useState, useEffect } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useNavigate } from 'react-router-dom';
-import { db } from '../db';
+import { getAllBanks } from '../repositories/bankRepo';
+import { getAllRecords } from '../repositories/recordRepo';
 import type { QuestionBank, PracticeRecord, PracticeMode, QuestionType } from '../types';
 import Icon from '../components/Icon';
 import ThemeToggle from '../components/ThemeToggle';
@@ -39,10 +40,9 @@ function computeDailyAccuracy(records: PracticeRecord[]): { label: string; value
 
 /* ═══════════════════════════════════════════ */
 export default function HomePage() {
-  const banks = useLiveQuery(() => db.banks.orderBy('updatedAt').reverse().toArray());
-  const records = useLiveQuery(() => db.records.toArray());
+  const banks = useLiveQuery(() => getAllBanks());
+  const records = useLiveQuery(() => getAllRecords());
   const navigate = useNavigate();
-  const [mountTime] = useState(() => Date.now());
 
   const homeStats = useMemo(() => {
     const totalQuestions = banks?.reduce((sum, bank) => sum + bank.questionCount, 0) ?? 0;
@@ -52,23 +52,17 @@ export default function HomePage() {
     const answered = new Set(completedRecords.map(r => `${r.bankId}:${r.questionId}`)).size;
     const accuracy = correct + wrong > 0 ? Math.round((correct / (correct + wrong)) * 100) : null;
 
-    const timestamps = completedRecords.map(r => r.timestamp).filter(Boolean);
-    const daysSinceStart = timestamps.length > 0
-      ? Math.max(1, Math.ceil((mountTime - Math.min(...timestamps)) / 86400000))
-      : 0;
-
     const dailyAccuracy = records ? computeDailyAccuracy(records) : [];
 
     return {
       totalQuestions,
       answered,
       accuracy,
-      daysSinceStart,
       bankCount: banks?.length ?? 0,
       completionPct: totalQuestions > 0 ? Math.round((answered / totalQuestions) * 100) : 0,
       dailyAccuracy,
     };
-  }, [banks, records, mountTime]);
+  }, [banks, records]);
 
   if (!banks) {
     return (
