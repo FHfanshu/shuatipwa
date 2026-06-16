@@ -1,9 +1,9 @@
 import type { Question, QuestionType, PracticeMode, AnswerStatus, PracticeRecord } from '../types';
-import { getCurrentWrongQuestionIds } from '../domain/wrongQuestion';
 import { shuffleArray } from '../utils/helper';
 import { getRecordsByBankId } from '../repositories/recordRepo';
 import { getQuestionsByBankId, getQuestionsByIds } from '../repositories/questionRepo';
 import { getFavoriteQuestionIds } from '../repositories/favoriteRepo';
+import { getWrongQuestionIds } from '../repositories/wrongQuestionRepo';
 
 export interface QuestionState {
   userAnswer: string[];
@@ -65,8 +65,7 @@ export async function loadQuestions(
   let requestedIds: string[] | null = null;
 
   if (mode === 'wrong') {
-    const records = await getRecordsByBankId(bankId);
-    const wrongIds = getCurrentWrongQuestionIds(records);
+    const wrongIds = await getWrongQuestionIds(bankId);
     requestedIds = wrongIds;
     qs = wrongIds.length > 0 ? await getQuestionsByIds(wrongIds) : [];
   } else if (mode === 'favorite') {

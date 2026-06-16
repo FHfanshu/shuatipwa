@@ -43,6 +43,7 @@ import {
   Send,
   Eye,
   EyeOff,
+  Search,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
@@ -98,6 +99,7 @@ const ICON_MAP: Record<string, LucideIcon> = {
   send: Send,
   eye: Eye,
   'eye-off': EyeOff,
+  search: Search,
 };
 
 const Icon: FC<IconProps> = ({ name, className = '', size = 20 }) => {

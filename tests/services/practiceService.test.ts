@@ -41,10 +41,21 @@ async function seedRecords(bankId: string, records: Array<{ questionId: string; 
   }
 }
 
+function wrongQuestion(bankId: string, questionId: string) {
+  return {
+    bankId,
+    questionId,
+    firstWrongAt: 1,
+    lastWrongAt: 1,
+    wrongCount: 1,
+  };
+}
+
 beforeEach(async () => {
   await db.questions.clear();
   await db.records.clear();
   await db.favorites.clear();
+  await db.wrongQuestions.clear();
   localStorage.clear();
 });
 
@@ -57,11 +68,22 @@ describe('loadQuestions', () => {
 
   it('wrong 模式只返回错题', async () => {
     await seedQuestions('b1', 3);
-    await seedRecords('b1', [
-      { questionId: 'q0', status: 'correct', timestamp: 1 },
-      { questionId: 'q1', status: 'wrong', timestamp: 1 },
-    ]);
+    await db.wrongQuestions.add(wrongQuestion('b1', 'q1'));
     const qs = await loadQuestions('b1', 'wrong');
+    expect(qs).toHaveLength(1);
+    expect(qs[0].id).toBe('q1');
+  });
+
+  it('wrong 模式使用永久错题本，最新记录做对后仍保留', async () => {
+    await seedQuestions('b1', 2);
+    await seedRecords('b1', [
+      { questionId: 'q1', status: 'wrong', timestamp: 1 },
+      { questionId: 'q1', status: 'correct', timestamp: 2 },
+    ]);
+    await db.wrongQuestions.add(wrongQuestion('b1', 'q1'));
+
+    const qs = await loadQuestions('b1', 'wrong');
+
     expect(qs).toHaveLength(1);
     expect(qs[0].id).toBe('q1');
   });

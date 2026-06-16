@@ -1,5 +1,5 @@
 import Dexie, { type EntityTable } from 'dexie';
-import type { QuestionBank, Question, PracticeRecord, Favorite, AIExplanation, PracticeSessionRecord, AppSetting } from '../types';
+import type { QuestionBank, Question, PracticeRecord, Favorite, AIExplanation, PracticeSessionRecord, AppSetting, PermanentWrongQuestion } from '../types';
 import { attachQuestionHashes } from '../domain/questionFingerprint';
 
 const db = new Dexie('ShuaTiDB') as Dexie & {
@@ -10,6 +10,7 @@ const db = new Dexie('ShuaTiDB') as Dexie & {
   aiExplanations: EntityTable<AIExplanation, 'id'>;
   practiceSessions: EntityTable<PracticeSessionRecord, 'id'>;
   settings: EntityTable<AppSetting, 'key'>;
+  wrongQuestions: EntityTable<PermanentWrongQuestion, 'id'>;
 };
 
 db.version(1).stores({
@@ -58,6 +59,46 @@ db.version(5).stores({
   banks: 'id, name, createdAt, updatedAt, sourceFileName',
 }).upgrade(async tx => {
   void tx;
+});
+
+db.version(6).stores({
+  wrongQuestions: '++id, bankId, questionId, firstWrongAt, lastWrongAt, [bankId+questionId]',
+}).upgrade(async tx => {
+  const records = await tx.table('records').toArray();
+  const latest = new Map<string, PracticeRecord>();
+  const wrongCounts = new Map<string, number>();
+
+  for (const record of records) {
+    if (!record?.bankId || !record.questionId) continue;
+    const key = `${record.bankId}\u0000${record.questionId}`;
+    if (record.status === 'wrong') {
+      wrongCounts.set(key, (wrongCounts.get(key) ?? 0) + 1);
+    }
+    if (record.status !== 'correct' && record.status !== 'wrong') continue;
+    const existing = latest.get(key);
+    if (
+      !existing ||
+      record.timestamp > existing.timestamp ||
+      (record.timestamp === existing.timestamp && (record.id ?? 0) > (existing.id ?? 0))
+    ) {
+      latest.set(key, record);
+    }
+  }
+
+  const backfilled = [...latest.values()]
+    .filter(record => record.status === 'wrong')
+    .map(record => ({
+      bankId: record.bankId,
+      questionId: record.questionId,
+      firstWrongAt: record.timestamp,
+      lastWrongAt: record.timestamp,
+      wrongCount: wrongCounts.get(`${record.bankId}\u0000${record.questionId}`) ?? 1,
+      lastRecordId: record.id,
+    }));
+
+  if (backfilled.length > 0) {
+    await tx.table('wrongQuestions').bulkAdd(backfilled);
+  }
 });
 
 export { db };

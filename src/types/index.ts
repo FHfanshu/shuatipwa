@@ -10,6 +10,7 @@ export interface Question {
   options?: Record<string, string>; // { A: "xxx", B: "yyy" }
   answer: string[];                 // ["B"] or ["A","C"] or ["true"] or ["blank1","blank2"]
   explanation?: string;
+  optionExplanations?: Record<string, string>; // { A: "选项 A 为什么对/错", true: "判断题正确项解析" }
   tags?: string[];
   contentHash?: string;
   answerHash?: string;
@@ -39,6 +40,18 @@ export interface PracticeRecord {
   userAnswer: string[];
   status: AnswerStatus;
   timestamp: number;
+}
+
+// ============ 永久错题本 ============
+
+export interface PermanentWrongQuestion {
+  id?: number;
+  bankId: string;
+  questionId: string;
+  firstWrongAt: number;
+  lastWrongAt: number;
+  wrongCount: number;
+  lastRecordId?: number;
 }
 
 // ============ 收藏 ============
@@ -95,6 +108,18 @@ export interface ExportDataV2 {
   favorites: Favorite[];
   aiExplanations?: AIExplanation[];
   settings?: AppSetting[];
+}
+
+export interface ExportDataV3 {
+  version: 3;
+  exportedAt: number;
+  banks: QuestionBank[];
+  questions: Record<string, Question[]>;
+  records: PracticeRecord[];
+  favorites: Favorite[];
+  aiExplanations?: AIExplanation[];
+  settings?: AppSetting[];
+  wrongQuestions?: PermanentWrongQuestion[];
 }
 
 // ============ 练习模式 ============
