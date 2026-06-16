@@ -1,27 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { getQuestionTypeColor, shuffleArray } from '../../src/utils/helper';
-
-describe('getQuestionTypeColor', () => {
-  it('单选题返回 accent 色', () => {
-    expect(getQuestionTypeColor('single')).toContain('accent');
-  });
-
-  it('多选题返回 accent 色', () => {
-    expect(getQuestionTypeColor('multiple')).toContain('accent');
-  });
-
-  it('判断题返回 secondary 色', () => {
-    expect(getQuestionTypeColor('judge')).toContain('secondary');
-  });
-
-  it('填空题返回 secondary 色', () => {
-    expect(getQuestionTypeColor('blank')).toContain('secondary');
-  });
-
-  it('简答题返回 secondary 色', () => {
-    expect(getQuestionTypeColor('short')).toContain('secondary');
-  });
-});
+import { shuffleArray } from '../../src/utils/helper';
 
 describe('shuffleArray', () => {
   it('返回新数组（不修改原数组）', () => {

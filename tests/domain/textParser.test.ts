@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { parseTextToQuestions, inferQuestionType } from '../../src/domain/questionParser';
+import optionExplanationsFixture from '../fixtures/import/option-explanations.txt?raw';
 
 describe('parseTextToQuestions', () => {
   describe('标准格式', () => {
@@ -70,6 +71,18 @@ describe('parseTextToQuestions', () => {
       const result = parseTextToQuestions(text);
       expect(result).toHaveLength(1);
       expect(result[0].explanation).toContain('这是解析');
+    });
+
+    it('从 fixture 提取每个选项的解析', () => {
+      const result = parseTextToQuestions(optionExplanationsFixture);
+      expect(result).toHaveLength(1);
+      expect(result[0].explanation).toContain('离线优先应用');
+      expect(result[0].optionExplanations).toEqual({
+        A: '这与离线优先相反，离线优先应尽量减少对服务器的即时依赖。',
+        B: '这是正确项，Service Worker 可以拦截请求并返回缓存资源。',
+        C: 'PWA 安装后不需要每次重新下载安装包。',
+        D: 'IndexedDB 可以保存结构化数据，不只限于字符串。',
+      });
     });
   });
 

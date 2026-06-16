@@ -133,6 +133,17 @@ function buildCompletionBody(
   };
 }
 
+function formatOptionExplanations(question: Question): string {
+  if (!question.optionExplanations) return '';
+  const entries = Object.entries(question.optionExplanations)
+    .map(([key, value]) => {
+      const optionText = question.options?.[key];
+      const label = optionText ? `${key}. ${optionText}` : key;
+      return `${label}：${value}`;
+    });
+  return entries.length > 0 ? entries.join('\n') : '';
+}
+
 function normalizeContent(value: unknown): string {
   if (typeof value === 'string') return value;
   if (!Array.isArray(value)) return '';
@@ -405,6 +416,7 @@ export async function generateExplanation(
   const userText = userAnswer.length > 0
     ? (question.options ? userAnswer.map(a => `${a}. ${question.options![a]}`).join(', ') : userAnswer.join(', '))
     : '(未作答)';
+  const importedOptionExplanations = formatOptionExplanations(question);
 
   const url = getOpenAICompatUrl(config.endpoint, 'chat/completions');
 
@@ -417,7 +429,9 @@ export async function generateExplanation(
           `题目：${question.question}\n` +
           (optionsText ? `选项：\n${optionsText}\n` : '') +
           `正确答案：${correctText}\n` +
-          `我的答案：${userText}`,
+          `我的答案：${userText}\n` +
+          (question.explanation ? `题库自带整题解析：${question.explanation}\n` : '') +
+          (importedOptionExplanations ? `题库自带选项解析：\n${importedOptionExplanations}` : ''),
       },
   ];
   const body = buildCompletionBody(config, messages, {

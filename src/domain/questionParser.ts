@@ -18,6 +18,7 @@ export interface ParsedQuestion {
   options?: Record<string, string>;
   answer: string[];
   explanation?: string;
+  optionExplanations?: Record<string, string>;
   type?: QuestionType;
 }
 
@@ -80,6 +81,7 @@ function parseBlock(lines: string[]): ParsedQuestion | null {
   let questionText = questionPart.replace(questionNumberPattern, '').trim();
 
   const options: Record<string, string> = {};
+  const optionExplanations: Record<string, string> = {};
   let answerLine = '';
   let explanationLine = '';
 
@@ -110,6 +112,12 @@ function parseBlock(lines: string[]): ParsedQuestion | null {
     const lineAnswer = extractAnswer(line);
     if (!answerLine && lineAnswer.answer) answerLine = lineAnswer.answer;
     line = lineAnswer.text;
+
+    const optionExplanation = extractOptionExplanation(line);
+    if (optionExplanation.key && optionExplanation.explanation) {
+      optionExplanations[optionExplanation.key] = optionExplanation.explanation;
+      continue;
+    }
 
     const lineExplanation = extractExplanation(line);
     if (lineExplanation.explanation) explanationLine = lineExplanation.explanation;
@@ -154,6 +162,7 @@ function parseBlock(lines: string[]): ParsedQuestion | null {
   };
   if (Object.keys(options).length > 0) result.options = options;
   if (explanationLine) result.explanation = explanationLine;
+  if (Object.keys(optionExplanations).length > 0) result.optionExplanations = optionExplanations;
 
   return result;
 }
@@ -219,6 +228,33 @@ function extractExplanation(text: string): { text: string; explanation: string }
     text: text.replace(explanationPattern, '').trim(),
     explanation: match[1].trim(),
   };
+}
+
+function normalizeExplanationKey(raw: string): string {
+  const value = raw.trim().toLowerCase();
+  if (/^(正确|对|true|t|√|是)$/.test(value)) return 'true';
+  if (/^(错误|错|false|f|×|否)$/.test(value)) return 'false';
+  return raw.trim().toUpperCase();
+}
+
+function extractOptionExplanation(text: string): { key: string; explanation: string } {
+  const leadingKey = text.match(/^(?:选项\s*)?([A-Za-z]|正确|错误|对|错|true|false)\s*(?:项)?\s*(?:解析|解释|说明|分析)\s*[：:]\s*(.*)$/i);
+  if (leadingKey) {
+    return {
+      key: normalizeExplanationKey(leadingKey[1]),
+      explanation: leadingKey[2].trim(),
+    };
+  }
+
+  const trailingKey = text.match(/^(?:解析|解释|说明|分析)\s*(?:选项\s*)?([A-Za-z]|正确|错误|对|错|true|false)\s*[：:]\s*(.*)$/i);
+  if (trailingKey) {
+    return {
+      key: normalizeExplanationKey(trailingKey[1]),
+      explanation: trailingKey[2].trim(),
+    };
+  }
+
+  return { key: '', explanation: '' };
 }
 
 function extractInlineOptions(text: string): { text: string; options: Record<string, string> } {
