@@ -2,8 +2,9 @@ import { useEffect, useMemo, useState } from 'react';
 import type { FormEvent, ReactNode } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useNavigate } from 'react-router-dom';
-import { db } from '../db';
-import { renameBank, deleteBankCascade } from '../repositories/bankRepo';
+import { getAllBanks, renameBank, deleteBankCascade } from '../repositories/bankRepo';
+import { getAllRecords, getRecordsByBankId } from '../repositories/recordRepo';
+import { getAllQuestions, getQuestionsByBankId } from '../repositories/questionRepo';
 import type { QuestionBank, QuestionType, PracticeMode, PracticeRecord } from '../types';
 import Icon from '../components/Icon';
 
@@ -19,9 +20,9 @@ type ToastState = { type: 'success' | 'error'; text: string } | null;
 type PracticeStartOptions = { examCount?: number; randomCount?: number };
 
 export default function BanksPage() {
-  const banks = useLiveQuery(() => db.banks.orderBy('updatedAt').reverse().toArray());
-  const records = useLiveQuery(() => db.records.toArray());
-  const allQuestions = useLiveQuery(() => db.questions.toArray());
+  const banks = useLiveQuery(() => getAllBanks());
+  const records = useLiveQuery(() => getAllRecords());
+  const allQuestions = useLiveQuery(() => getAllQuestions());
   const navigate = useNavigate();
   const [search, setSearch] = useState('');
   const [showModeModal, setShowModeModal] = useState<string | null>(null);
@@ -346,7 +347,7 @@ function BankCard({
         <div className="mt-4 flex items-center gap-3">
           <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-bg-secondary">
             <div
-              className="h-full rounded-full bg-gradient-to-r from-copper to-copper-light transition-all duration-700 ease-out"
+              className="h-full rounded-full bg-accent transition-all duration-500 ease-out"
               style={{ width: `${Math.max(stats.progress, 2)}%` }}
             />
           </div>
@@ -420,8 +421,8 @@ function ModeSheet({ bankId, onClose, onSelect }: {
   const [selectedType, setSelectedType] = useState<QuestionType | ''>('');
   const [view, setView] = useState<SheetView>('modes');
   const [randomDraftCount, setRandomDraftCount] = useState(1);
-  const questions = useLiveQuery(() => db.questions.where('bankId').equals(bankId).toArray(), [bankId]);
-  const records = useLiveQuery(() => db.records.where('bankId').equals(bankId).toArray(), [bankId]);
+  const questions = useLiveQuery(() => getQuestionsByBankId(bankId), [bankId]);
+  const records = useLiveQuery(() => getRecordsByBankId(bankId), [bankId]);
 
   const typeCounts = useMemo(() => {
     if (!questions) return {} as Record<QuestionType, number>;

@@ -51,7 +51,7 @@ export default class ErrorBoundary extends Component<Props, State> {
             </button>
             <button
               onClick={this.reload}
-              className="flex-1 rounded-xl bg-accent px-4 py-2.5 text-sm font-semibold text-white active:scale-[0.98]"
+              className="flex-1 rounded-xl bg-accent px-4 py-2.5 text-sm font-medium text-white active:scale-[0.98]"
             >
               刷新
             </button>

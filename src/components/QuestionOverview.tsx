@@ -41,7 +41,7 @@ export default function QuestionOverview({ questions, results, currentIndex, onJ
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-end" onClick={onClose}>
       {/* 半透明遮罩 */}
-      <div className="absolute inset-0 bg-slate-950/40" />
+      <div className="absolute inset-0 bg-overlay" />
 
       {/* 浮动面板 */}
       <div
@@ -128,16 +128,16 @@ export default function QuestionOverview({ questions, results, currentIndex, onJ
         {/* 图例 */}
         <div className="px-3 py-2 border-t border-border-subtle flex items-center justify-center gap-4 text-xs text-text-secondary shrink-0">
           <span className="flex items-center gap-1">
-            <span className="w-2.5 h-2.5 rounded bg-accent inline-block" /> 当前
+            <span className="w-2.5 h-2.5 rounded-full bg-accent inline-block" /> 当前
           </span>
           <span className="flex items-center gap-1">
-            <span className="w-2.5 h-2.5 rounded bg-emerald-500 inline-block" /> 正确
+            <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block" /> 正确
           </span>
           <span className="flex items-center gap-1">
-            <span className="w-2.5 h-2.5 rounded bg-red-500 inline-block" /> 错误
+            <span className="w-2.5 h-2.5 rounded-full bg-red-500 inline-block" /> 错误
           </span>
           <span className="flex items-center gap-1">
-            <span className="w-2.5 h-2.5 rounded bg-bg-secondary border border-border-default inline-block" /> 未答
+            <span className="w-2.5 h-2.5 rounded-full bg-bg-secondary border border-border-default inline-block" /> 未答
           </span>
         </div>
       </div>

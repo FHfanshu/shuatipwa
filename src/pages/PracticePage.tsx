@@ -510,7 +510,7 @@ export default function PracticePage() {
         <button
           onClick={goPrev}
           disabled={prevDisabled}
-          className="px-4 py-2.5 bg-bg-secondary text-text-secondary rounded-xl text-sm font-medium disabled:opacity-30 active:opacity-80 flex items-center gap-1"
+          className="px-4 py-2.5 bg-bg-secondary text-text-secondary rounded-xl text-sm font-medium disabled:opacity-30 active:bg-border-default flex items-center gap-1 transition-colors"
         >
           <Icon name="arrow-left" size={14} /> 上一题
         </button>
@@ -532,7 +532,7 @@ export default function PracticePage() {
           disabled={showFinishButton ? false : nextDisabled}
           className={showFinishButton
             ? "px-4 py-2.5 bg-accent text-white rounded-xl text-sm font-medium active:bg-accent-hover active:scale-[0.98] transition-all flex items-center gap-1"
-            : "px-4 py-2.5 bg-accent text-white rounded-xl text-sm font-medium disabled:opacity-30 active:bg-accent-hover flex items-center gap-1"
+            : "px-4 py-2.5 bg-accent text-white rounded-xl text-sm font-medium disabled:opacity-30 active:bg-accent-hover active:scale-[0.98] transition-all flex items-center gap-1"
           }
         >
           {showFinishButton ? '结束' : '下一题'} <Icon name="arrow-right" size={14} />
@@ -550,7 +550,7 @@ export default function PracticePage() {
           onPointerMove={handleOverviewFabPointerMove}
           onPointerUp={finishOverviewFabDrag}
           onPointerCancel={finishOverviewFabDrag}
-          className="fixed z-30 w-12 h-12 touch-none cursor-grab rounded-full bg-accent text-white shadow-[0_18px_36px_-18px_rgba(31,111,235,0.9)] active:cursor-grabbing active:bg-accent-hover flex items-center justify-center transition-transform active:scale-95"
+          className="fixed z-30 w-12 h-12 touch-none cursor-grab rounded-full bg-accent text-white shadow-[0_18px_36px_-18px_var(--copper-glow)] active:cursor-grabbing active:bg-accent-hover flex items-center justify-center transition-transform active:scale-95"
           style={overviewFabPosition ? { left: overviewFabPosition.x, top: overviewFabPosition.y } : undefined}
         >
           <Icon name="list" size={22} />

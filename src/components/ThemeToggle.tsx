@@ -17,7 +17,6 @@ export default function ThemeToggle({ className = '' }: ThemeToggleProps) {
       <Icon
         name={actualTheme === 'light' ? 'moon' : 'sun'}
         size={20}
-        className="text-text-secondary"
       />
     </button>
   );

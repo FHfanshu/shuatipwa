@@ -227,7 +227,7 @@ export default function SettingsPage() {
   return (
     <div className="min-h-dvh bg-bg-primary">
       {/* Header */}
-      <div className="px-5 pt-6 pb-1">
+      <div className="px-5 pt-5 pb-1">
         <h1 className="font-display text-3xl font-semibold leading-tight text-text-primary tracking-tight">设置</h1>
       </div>
 
@@ -248,7 +248,7 @@ export default function SettingsPage() {
 
         {/* Export Progress */}
         {exportProgress && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40">
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-overlay">
             <div className="bg-bg-card rounded-2xl p-6 w-72 shadow-xl border border-border-subtle space-y-4">
               <div className="text-sm font-medium text-text-primary text-center">{exportProgress.step}</div>
               <div className="w-full h-2 bg-bg-secondary rounded-full overflow-hidden">

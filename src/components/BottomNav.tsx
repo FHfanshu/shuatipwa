@@ -21,11 +21,11 @@ export default function BottomNav() {
             <button
               key={item.path}
               onClick={() => navigate(item.path)}
-              className={`relative flex flex-col items-center justify-center gap-1 py-3 transition-all active:scale-[0.98] ${
-                isActive ? 'text-copper' : 'text-text-muted hover:text-text-secondary'
+              className={`relative flex flex-col items-center justify-center gap-1 py-3 transition-colors active:scale-[0.98] ${
+                isActive ? 'text-accent' : 'text-text-muted hover:text-text-secondary'
               }`}
             >
-              {isActive && <span className="absolute top-0 h-0.5 w-8 rounded-full bg-copper" />}
+              {isActive && <span className="absolute top-0 h-0.5 w-8 rounded-full bg-accent" />}
               <Icon name={item.icon} size={22} />
               <span className="text-xs font-medium">{item.label}</span>
             </button>
