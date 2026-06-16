@@ -1,5 +1,5 @@
 import { db } from '../db';
-import type { QuestionBank, Question, PracticeRecord, Favorite, AIExplanation, AppSetting } from '../types';
+import type { QuestionBank, Question, PracticeRecord, Favorite, AIExplanation, AppSetting, PermanentWrongQuestion } from '../types';
 
 export async function getAllBanks(): Promise<QuestionBank[]> {
   return db.banks.orderBy('updatedAt').reverse().toArray();
@@ -10,12 +10,13 @@ export async function renameBank(bankId: string, newName: string): Promise<void>
 }
 
 export async function deleteBankCascade(bankId: string): Promise<void> {
-  await db.transaction('rw', [db.banks, db.questions, db.records, db.favorites, db.aiExplanations, db.practiceSessions], async () => {
+  await db.transaction('rw', [db.banks, db.questions, db.records, db.favorites, db.aiExplanations, db.practiceSessions, db.wrongQuestions], async () => {
     await db.questions.where('bankId').equals(bankId).delete();
     await db.records.where('bankId').equals(bankId).delete();
     await db.favorites.where('bankId').equals(bankId).delete();
     await db.aiExplanations.where('bankId').equals(bankId).delete();
     await db.practiceSessions.where('bankId').equals(bankId).delete();
+    await db.wrongQuestions.where('bankId').equals(bankId).delete();
     await db.banks.delete(bankId);
   });
 }
@@ -62,7 +63,7 @@ export async function updateBankQuestions(
     }
   }
 
-  await db.transaction('rw', [db.questions, db.records, db.favorites, db.aiExplanations], async () => {
+  await db.transaction('rw', [db.questions, db.records, db.favorites, db.aiExplanations, db.wrongQuestions], async () => {
     if (toUpdate.length) await db.questions.bulkPut(toUpdate);
     if (toAdd.length) await db.questions.bulkAdd(toAdd);
     if (removedIds.length) {
@@ -70,6 +71,7 @@ export async function updateBankQuestions(
       await db.records.where('questionId').anyOf(removedIds).delete();
       await db.favorites.where('questionId').anyOf(removedIds).delete();
       await db.aiExplanations.where('questionId').anyOf(removedIds).delete();
+      await db.wrongQuestions.where('questionId').anyOf(removedIds).delete();
     }
   });
 
@@ -86,7 +88,7 @@ export async function updateBankQuestions(
 }
 
 export async function clearAllData(): Promise<void> {
-  await db.transaction('rw', [db.banks, db.questions, db.records, db.favorites, db.aiExplanations, db.practiceSessions, db.settings], async () => {
+  await db.transaction('rw', [db.banks, db.questions, db.records, db.favorites, db.aiExplanations, db.practiceSessions, db.settings, db.wrongQuestions], async () => {
     await db.banks.clear();
     await db.questions.clear();
     await db.records.clear();
@@ -94,6 +96,7 @@ export async function clearAllData(): Promise<void> {
     await db.aiExplanations.clear();
     await db.practiceSessions.clear();
     await db.settings.clear();
+    await db.wrongQuestions.clear();
   });
 }
 
@@ -117,8 +120,9 @@ export async function replaceAllData(
   favorites: Favorite[],
   aiExplanations: AIExplanation[] = [],
   settings: AppSetting[] = [],
+  wrongQuestions: PermanentWrongQuestion[] = [],
 ): Promise<void> {
-  await db.transaction('rw', [db.banks, db.questions, db.records, db.favorites, db.aiExplanations, db.practiceSessions, db.settings], async () => {
+  await db.transaction('rw', [db.banks, db.questions, db.records, db.favorites, db.aiExplanations, db.practiceSessions, db.settings, db.wrongQuestions], async () => {
     await db.banks.clear();
     await db.questions.clear();
     await db.records.clear();
@@ -126,6 +130,7 @@ export async function replaceAllData(
     await db.aiExplanations.clear();
     await db.practiceSessions.clear();
     await db.settings.clear();
+    await db.wrongQuestions.clear();
 
     if (banks.length) await db.banks.bulkAdd(banks);
     if (questions.length) await db.questions.bulkAdd(questions);
@@ -133,5 +138,6 @@ export async function replaceAllData(
     if (favorites.length) await db.favorites.bulkAdd(favorites);
     if (aiExplanations.length) await db.aiExplanations.bulkAdd(aiExplanations);
     if (settings.length) await db.settings.bulkAdd(settings);
+    if (wrongQuestions.length) await db.wrongQuestions.bulkAdd(wrongQuestions);
   });
 }

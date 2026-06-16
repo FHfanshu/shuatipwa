@@ -1,4 +1,4 @@
-import type { ExportDataV2 } from '../types';
+import type { ExportDataV3 } from '../types';
 import { zipSync, strToU8 } from 'fflate';
 import { getAllBanks } from '../repositories/bankRepo';
 import { getAllQuestions, getQuestionsByBankId } from '../repositories/questionRepo';
@@ -6,6 +6,7 @@ import { getAllRecords } from '../repositories/recordRepo';
 import { getAllFavorites } from '../repositories/favoriteRepo';
 import { getAllExplanations } from '../repositories/aiExplanationRepo';
 import { getSettingsForExport } from '../repositories/settingsRepo';
+import { getAllWrongQuestionEntries } from '../repositories/wrongQuestionRepo';
 
 export type ProgressCallback = (step: string, percent: number) => void;
 
@@ -21,6 +22,8 @@ export async function exportAllData(onProgress?: ProgressCallback): Promise<stri
   const aiExplanations = await getAllExplanations();
   onProgress?.('读取设置...', 65);
   const settings = await getSettingsForExport();
+  onProgress?.('读取永久错题...', 68);
+  const wrongQuestions = await getAllWrongQuestionEntries();
 
   onProgress?.('整理数据...', 70);
   const questionsByBank: Record<string, typeof allQuestions> = {};
@@ -29,8 +32,8 @@ export async function exportAllData(onProgress?: ProgressCallback): Promise<stri
     questionsByBank[q.bankId].push(q);
   }
 
-  const data: ExportDataV2 = {
-    version: 2,
+  const data: ExportDataV3 = {
+    version: 3,
     exportedAt: Date.now(),
     banks,
     questions: questionsByBank,
@@ -38,6 +41,7 @@ export async function exportAllData(onProgress?: ProgressCallback): Promise<stri
     favorites,
     aiExplanations: aiExplanations.length > 0 ? aiExplanations : undefined,
     settings: settings.length > 0 ? settings : undefined,
+    wrongQuestions: wrongQuestions.length > 0 ? wrongQuestions : undefined,
   };
 
   return JSON.stringify(data);

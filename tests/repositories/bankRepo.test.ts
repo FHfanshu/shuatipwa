@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { db } from '../../src/db';
 import { deleteBankCascade, updateBankQuestions } from '../../src/repositories/bankRepo';
-import type { AIExplanation, AppSetting, Favorite, PracticeRecord, PracticeSessionRecord, Question, QuestionBank } from '../../src/types';
+import type { AIExplanation, AppSetting, Favorite, PermanentWrongQuestion, PracticeRecord, PracticeSessionRecord, Question, QuestionBank } from '../../src/types';
 
 beforeEach(async () => {
   await db.banks.clear();
@@ -11,6 +11,7 @@ beforeEach(async () => {
   await db.aiExplanations.clear();
   await db.practiceSessions.clear();
   await db.settings.clear();
+  await db.wrongQuestions.clear();
 });
 
 describe('bankRepo', () => {
@@ -21,6 +22,7 @@ describe('bankRepo', () => {
     await db.favorites.bulkAdd([favorite('b1', 'q1'), favorite('b2', 'q2')]);
     await db.aiExplanations.bulkAdd([explanation('b1', 'q1'), explanation('b2', 'q2')]);
     await db.practiceSessions.bulkAdd([session('b1:sequential:all', 'b1'), session('b2:sequential:all', 'b2')]);
+    await db.wrongQuestions.bulkAdd([wrongQuestion('b1', 'q1'), wrongQuestion('b2', 'q2')]);
     await db.settings.add(setting('theme', 'dark'));
 
     await deleteBankCascade('b1');
@@ -31,6 +33,7 @@ describe('bankRepo', () => {
     expect(await db.favorites.toArray()).toEqual([expect.objectContaining({ bankId: 'b2', questionId: 'q2' })]);
     expect(await db.aiExplanations.toArray()).toEqual([expect.objectContaining({ bankId: 'b2', questionId: 'q2' })]);
     expect(await db.practiceSessions.toArray()).toEqual([expect.objectContaining({ bankId: 'b2' })]);
+    expect(await db.wrongQuestions.toArray()).toEqual([expect.objectContaining({ bankId: 'b2', questionId: 'q2' })]);
     expect(await db.settings.get('theme')).toEqual(expect.objectContaining({ value: 'dark' }));
   });
 
@@ -44,6 +47,7 @@ describe('bankRepo', () => {
     await db.favorites.bulkAdd([favorite('b1', 'old-keep'), favorite('b1', 'old-remove')]);
     await db.aiExplanations.bulkAdd([explanation('b1', 'old-keep'), explanation('b1', 'old-remove')]);
     await db.practiceSessions.add(session('b1:random:all', 'b1'));
+    await db.wrongQuestions.bulkAdd([wrongQuestion('b1', 'old-keep'), wrongQuestion('b1', 'old-remove')]);
 
     const result = await updateBankQuestions('b1', [
       question('incoming-keep', 'b1', { contentHash: 'same-content', answerHash: 'new-answer', answer: ['B'] }),
@@ -62,6 +66,8 @@ describe('bankRepo', () => {
     expect(await db.records.where('questionId').equals('old-remove').count()).toBe(0);
     expect(await db.favorites.where('questionId').equals('old-remove').count()).toBe(0);
     expect(await db.aiExplanations.where('questionId').equals('old-remove').count()).toBe(0);
+    expect(await db.wrongQuestions.where('questionId').equals('old-remove').count()).toBe(0);
+    expect(await db.wrongQuestions.where('questionId').equals('old-keep').count()).toBe(1);
     expect(await db.practiceSessions.where('bankId').equals('b1').count()).toBe(0);
   });
 });
@@ -116,6 +122,16 @@ function session(id: string, bankId: string): PracticeSessionRecord {
     currentIndex: 0,
     questionIds: ['q1'],
     updatedAt: 1,
+  };
+}
+
+function wrongQuestion(bankId: string, questionId: string): PermanentWrongQuestion {
+  return {
+    bankId,
+    questionId,
+    firstWrongAt: 1,
+    lastWrongAt: 1,
+    wrongCount: 1,
   };
 }
 

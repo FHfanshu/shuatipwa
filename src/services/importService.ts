@@ -16,6 +16,8 @@ interface RawQuestion {
   options?: Record<string, string> | string[];
   answer: string | string[];
   explanation?: string;
+  optionExplanations?: Record<string, string> | string[];
+  explanations?: Record<string, string> | string[];
   tags?: string[];
 }
 
@@ -40,6 +42,63 @@ function parseAnswerText(raw: string, hasOptions: boolean): string[] {
 
   const compact = cleaned.replace(/[、，,\s]/g, '');
   return compact.split('').filter(c => /[A-Za-z]/.test(c)).map(c => c.toUpperCase());
+}
+
+function normalizeExplanationKey(raw: string): string {
+  const value = raw.trim().toLowerCase();
+  if (/^(正确|对|true|t|√|是)$/.test(value)) return 'true';
+  if (/^(错误|错|false|f|×|否)$/.test(value)) return 'false';
+  return raw.trim().toUpperCase();
+}
+
+function normalizeOptionExplanations(
+  raw: Record<string, string> | string[] | undefined
+): Record<string, string> | undefined {
+  if (!raw) return undefined;
+
+  const entries = Array.isArray(raw)
+    ? raw.map((value, index) => [String.fromCharCode(65 + index), value] as const)
+    : Object.entries(raw);
+
+  const normalized = Object.fromEntries(
+    entries
+      .map(([key, value]) => [normalizeExplanationKey(key), String(value).trim()] as const)
+      .filter(([, value]) => value)
+  );
+
+  return Object.keys(normalized).length > 0 ? normalized : undefined;
+}
+
+function parseOptionExplanationHeader(headerCell: string): string | undefined {
+  const cell = headerCell.trim();
+  const cnMatch = cell.match(/^(?:选项\s*)?([A-Za-z])\s*(?:项)?\s*(?:解析|解释|说明|分析)$/)
+    ?? cell.match(/^(?:解析|解释|说明|分析)\s*(?:选项\s*)?([A-Za-z])$/);
+  if (cnMatch) return cnMatch[1].toUpperCase();
+
+  const lower = cell.toLowerCase();
+  const enMatch = lower.match(/^(?:option[\s_-]*)?([a-z])[\s_-]*(?:explanation|analysis)$/)
+    ?? lower.match(/^(?:explanation|analysis)[\s_-]*(?:option[\s_-]*)?([a-z])$/);
+  return enMatch?.[1].toUpperCase();
+}
+
+function extractOptionExplanationLine(line: string): { key: string; explanation: string } {
+  const leadingKey = line.match(/^(?:选项\s*)?([A-Za-z]|正确|错误|对|错|true|false)\s*(?:项)?\s*(?:解析|解释|说明|分析)\s*[：:]\s*(.*)$/i);
+  if (leadingKey) {
+    return {
+      key: normalizeExplanationKey(leadingKey[1]),
+      explanation: leadingKey[2].trim(),
+    };
+  }
+
+  const trailingKey = line.match(/^(?:解析|解释|说明|分析)\s*(?:选项\s*)?([A-Za-z]|正确|错误|对|错|true|false)\s*[：:]\s*(.*)$/i);
+  if (trailingKey) {
+    return {
+      key: normalizeExplanationKey(trailingKey[1]),
+      explanation: trailingKey[2].trim(),
+    };
+  }
+
+  return { key: '', explanation: '' };
 }
 
 function normalizeQuestion(raw: RawQuestion, bankId: string): Question {
@@ -89,6 +148,7 @@ function normalizeQuestion(raw: RawQuestion, bankId: string): Question {
     options,
     answer,
     explanation: raw.explanation,
+    optionExplanations: normalizeOptionExplanations(raw.optionExplanations ?? raw.explanations),
     tags: raw.tags || [],
   };
 }
@@ -112,6 +172,7 @@ function parseTextQuestions(text: string): RawQuestion[] {
     // 提取选项
     const options: Record<string, string> = {};
     const optionLines: string[] = [];
+    const optionExplanations: Record<string, string> = {};
     let answerLine = '';
     let explanationLine = '';
     const otherLines: string[] = [];
@@ -121,12 +182,15 @@ function parseTextQuestions(text: string): RawQuestion[] {
       const optMatch = line.match(/^([A-Za-z])[.、．:：\s]\s*(.*)/);
       const ansMatch = line.match(/^(答案|正确答案)[：:]\s*(.*)/);
       const expMatch = line.match(/^(解析|解释|分析)[：:]\s*(.*)/);
+      const optionExp = extractOptionExplanationLine(line);
 
       if (optMatch) {
         options[optMatch[1].toUpperCase()] = optMatch[2];
         optionLines.push(line);
       } else if (ansMatch) {
         answerLine = ansMatch[2];
+      } else if (optionExp.key && optionExp.explanation) {
+        optionExplanations[optionExp.key] = optionExp.explanation;
       } else if (expMatch) {
         explanationLine = expMatch[2];
       } else {
@@ -159,6 +223,9 @@ function parseTextQuestions(text: string): RawQuestion[] {
       };
       if (Object.keys(options).length > 0) {
         raw.options = options;
+      }
+      if (Object.keys(optionExplanations).length > 0) {
+        raw.optionExplanations = optionExplanations;
       }
       questions.push(raw);
     }
@@ -236,11 +303,14 @@ function parseRows(data: unknown[][]): RawQuestion[] {
   const typeHeaderIdx = findHeaderIndex([/^type$/, /题型/]);
 
   const optionHeaderMap = new Map<number, string>();
+  const optionExplanationHeaderMap = new Map<number, string>();
   if (hasHeader) {
     rows[0].forEach((cell, index) => {
       const normalized = cell.trim();
       const match = normalized.match(/^(?:选项)?([A-Za-z])$/);
       if (match) optionHeaderMap.set(index, match[1].toUpperCase());
+      const optionExplanationKey = parseOptionExplanationHeader(normalized);
+      if (optionExplanationKey) optionExplanationHeaderMap.set(index, optionExplanationKey);
     });
   }
 
@@ -254,6 +324,7 @@ function parseRows(data: unknown[][]): RawQuestion[] {
     if (!question) continue;
 
     const options: Record<string, string> = {};
+    const optionExplanations: Record<string, string> = {};
 
     if (optionHeaderMap.size > 0) {
       for (const [index, key] of optionHeaderMap) {
@@ -263,6 +334,10 @@ function parseRows(data: unknown[][]): RawQuestion[] {
       for (let j = 1; j < answerIdx; j++) {
         if (cols[j]) options[String.fromCharCode(64 + j)] = cols[j];
       }
+    }
+
+    for (const [index, key] of optionExplanationHeaderMap) {
+      if (cols[index]) optionExplanations[key] = cols[index];
     }
 
     const answerStr = cols[answerIdx] || '';
@@ -278,6 +353,7 @@ function parseRows(data: unknown[][]): RawQuestion[] {
       options: Object.keys(options).length > 0 ? options : undefined,
       answer: answer.length > 0 ? answer : [''],
       explanation: explanation || undefined,
+      optionExplanations: Object.keys(optionExplanations).length > 0 ? optionExplanations : undefined,
       type,
     });
   }
@@ -352,6 +428,7 @@ export async function importFromFile(
       options: q.options,
       answer: q.answer,
       explanation: q.explanation,
+      optionExplanations: q.optionExplanations,
       type: q.type || inferQuestionType(q),
     }));
     if (!bankName) bankName = fileName.replace(/\.docx$/i, '');
@@ -364,6 +441,7 @@ export async function importFromFile(
         options: q.options,
         answer: q.answer,
         explanation: q.explanation,
+        optionExplanations: q.optionExplanations,
         type: q.type || inferQuestionType(q),
       }))
       : parseTextQuestions(text);
@@ -484,7 +562,7 @@ export async function importFullBackup(file: File): Promise<void> {
   const data = JSON.parse(jsonText);
   const version = data.version ?? 1;
 
-  if (version !== 1 && version !== 2) {
+  if (version !== 1 && version !== 2 && version !== 3) {
     throw new Error('备份版本不支持');
   }
 
@@ -496,6 +574,7 @@ export async function importFullBackup(file: File): Promise<void> {
   const records = data.records || [];
   const favorites = data.favorites || [];
   const aiExplanations = data.aiExplanations || [];
+  const wrongQuestions = data.wrongQuestions || [];
   const settings = (data.settings || []).filter(
     (s: { key: string }) => !s.key.startsWith('ai_')
   );
@@ -511,5 +590,5 @@ export async function importFullBackup(file: File): Promise<void> {
     }
   }
 
-  await replaceAllData(banks, questions, records, favorites, aiExplanations, settings);
+  await replaceAllData(banks, questions, records, favorites, aiExplanations, settings, wrongQuestions);
 }
