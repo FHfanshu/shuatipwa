@@ -44,6 +44,13 @@ describe('buildGuidanceMessages', () => {
     expect(messages[0].content).toContain('不复述或改写选项文本');
   });
 
+  it('asks for actionable hints instead of empty generic reminders', () => {
+    const messages = buildGuidanceMessages(question(), []);
+    expect(messages[0].content).toContain('实际帮助');
+    expect(messages[0].content).toContain('可执行的审题动作');
+    expect(messages[0].content).toContain('具体判断角度');
+  });
+
   it('preserves prior assistant hints so refresh requests can avoid repetition', () => {
     const messages = buildGuidanceMessages(question(), [
       { role: 'user', content: '给我一个很短的 hint。' },
@@ -161,8 +168,27 @@ describe('generateGuidance', () => {
 
     const result = await generateGuidance(question(), [], text => chunks.push(text));
 
-    expect(result).toBe('先抓题干关键词，再按概念类别逐项判断。');
-    expect(chunks).toEqual(['先抓题干关键词，再按概念类别逐项判断。']);
+    expect(result).toBe('把题干要求拆成一个判别标准，再找最符合这个标准的对象。');
+    expect(chunks).toEqual(['把题干要求拆成一个判别标准，再找最符合这个标准的对象。']);
+  });
+
+  it('keeps helpful guidance that uses question-stem concepts without revealing an option', async () => {
+    await db.settings.bulkPut([
+      { key: 'ai_endpoint', value: 'https://api.example.com/v1', updatedAt: 1 },
+      { key: 'ai_apiKey', value: 'key', updatedAt: 1 },
+      { key: 'ai_model', value: 'example-chat', updatedAt: 1 },
+    ]);
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue({
+      ok: true,
+      headers: new Headers({ 'content-type': 'application/json' }),
+      json: async () => ({ choices: [{ message: { content: '想想操作系统的核心职责：管理硬件资源，并给应用提供运行环境。' } }] }),
+    } as Response);
+    const chunks: string[] = [];
+
+    const result = await generateGuidance(question(), [], text => chunks.push(text));
+
+    expect(result).toBe('想想操作系统的核心职责：管理硬件资源，并给应用提供运行环境。');
+    expect(chunks).toEqual(['想想操作系统的核心职责：管理硬件资源，并给应用提供运行环境。']);
   });
 
   it('retries with a safer prompt when the provider rejects the original question', async () => {
