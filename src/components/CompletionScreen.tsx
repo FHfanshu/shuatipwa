@@ -74,8 +74,9 @@ export default function CompletionScreen({ mode, stats, questionsLength, bankId 
             transition: 'all 0.6s var(--ease-out-expo)',
           }}
         >
+          <div className="absolute inset-0 rounded-full bg-copper-glow blur-2xl ring-glow" />
           <svg
-            className="w-full h-full -rotate-90"
+            className="w-full h-full -rotate-90 relative"
             viewBox={`0 0 ${RING_VIEWBOX} ${RING_VIEWBOX}`}
           >
             <circle
@@ -102,7 +103,7 @@ export default function CompletionScreen({ mode, stats, questionsLength, bankId 
           </svg>
           <div className="absolute inset-0 flex items-center justify-center">
             <div className="flex items-end">
-              <span className="text-[42px] font-bold tracking-tighter text-text-primary font-sans leading-none">
+              <span className="font-num text-[44px] font-semibold text-text-primary leading-none">
                 {animatedPercent}
               </span>
               <span className="text-sm font-medium text-text-muted mb-1.5 ml-1">%</span>
@@ -112,7 +113,7 @@ export default function CompletionScreen({ mode, stats, questionsLength, bankId 
 
         {/* 评语 */}
         <p
-          className={`text-xl font-semibold ${getAccuracyColor(stats.accuracy)}`}
+          className={`font-display text-2xl font-semibold ${getAccuracyColor(stats.accuracy)}`}
           style={{
             opacity: showContent ? 1 : 0,
             transform: showContent ? 'translateY(0)' : 'translateY(10px)',
@@ -132,24 +133,24 @@ export default function CompletionScreen({ mode, stats, questionsLength, bankId 
           }}
         >
           <div className="flex-1 text-center">
-            <div className="text-3xl font-bold font-sans text-text-primary leading-none">
+            <div className="font-num text-3xl font-semibold text-text-primary leading-none">
               {questionsLength}
             </div>
-            <div className="text-[11px] text-text-muted mt-1.5 tracking-wide">总题</div>
+            <div className="text-[11px] text-text-muted mt-1.5 tracking-[0.15em] uppercase">总题</div>
           </div>
           <div className="w-px h-10 bg-border-default" />
           <div className="flex-1 text-center">
-            <div className="text-3xl font-bold font-sans text-emerald-500 leading-none">
+            <div className="font-num text-3xl font-semibold text-emerald-500 leading-none">
               {stats.correct}
             </div>
-            <div className="text-[11px] text-text-muted mt-1.5 tracking-wide">正确</div>
+            <div className="text-[11px] text-text-muted mt-1.5 tracking-[0.15em] uppercase">正确</div>
           </div>
           <div className="w-px h-10 bg-border-default" />
           <div className="flex-1 text-center">
-            <div className="text-3xl font-bold font-sans text-red-400 leading-none">
+            <div className="font-num text-3xl font-semibold text-red-400 leading-none">
               {stats.wrong}
             </div>
-            <div className="text-[11px] text-text-muted mt-1.5 tracking-wide">错误</div>
+            <div className="text-[11px] text-text-muted mt-1.5 tracking-[0.15em] uppercase">错误</div>
           </div>
         </div>
       </div>
@@ -160,7 +161,7 @@ export default function CompletionScreen({ mode, stats, questionsLength, bankId 
           <>
             <button
               onClick={() => navigate(`/wrong/${bankId}`)}
-              className="w-full py-3.5 bg-accent text-white rounded-xl font-medium text-sm active:bg-accent-hover active:scale-[0.98] transition-all"
+              className="btn-sheen w-full py-3.5 bg-accent text-white rounded-xl font-medium text-sm active:bg-accent-hover active:scale-[0.98] transition-all"
             >
               查看错题
             </button>
@@ -175,7 +176,7 @@ export default function CompletionScreen({ mode, stats, questionsLength, bankId 
           <>
             <button
               onClick={() => navigate(-1)}
-              className="w-full py-3.5 bg-accent text-white rounded-xl font-medium text-sm active:bg-accent-hover active:scale-[0.98] transition-all"
+              className="btn-sheen w-full py-3.5 bg-accent text-white rounded-xl font-medium text-sm active:bg-accent-hover active:scale-[0.98] transition-all"
             >
               继续练习
             </button>

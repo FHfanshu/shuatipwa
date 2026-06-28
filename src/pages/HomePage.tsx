@@ -86,10 +86,12 @@ export default function HomePage() {
           </div>
 
           {/* ── Continue CTA ── */}
-          <ContinueCard banks={banks} navigate={navigate} />
+          <div className="mt-4">
+            <ContinueCard banks={banks} navigate={navigate} />
+          </div>
 
           {/* ── Divider ── */}
-          <div className="my-6 h-px bg-border-subtle" />
+          <div className="my-6 h-px bg-gradient-to-r from-transparent via-border-default to-transparent" />
 
           {/* ── Recent banks ── */}
           <div className="animate-reveal-up reveal-delay-4">
@@ -110,8 +112,8 @@ export default function HomePage() {
           </div>
 
           {/* ── Motivation ── */}
-          <p className="mt-10 text-center text-[11px] tracking-widest text-text-muted/60 animate-reveal-up reveal-delay-6">
-            每日坚持，知识日积月累
+          <p className="mt-10 text-center text-[11px] tracking-[0.2em] text-text-muted/50 animate-reveal-up reveal-delay-6">
+            每日坚持 · 知识日积月累
           </p>
         </>
       )}
@@ -147,13 +149,13 @@ function HeroSection({
   const hasData = stats.accuracy !== null;
 
   return (
-    <section className="rounded-2xl border border-border-subtle bg-bg-card px-5 py-6">
+    <section className="rounded-2xl border border-border-subtle bg-bg-card px-5 py-6 shadow-raised">
       {/* Top: two big numbers */}
       <div className="flex items-start justify-between">
-        <div>
-          <p className="text-[11px] font-medium uppercase tracking-widest text-text-muted">总体进度</p>
+        <div className="animate-fade-scale" style={{ animationDelay: '0.08s' }}>
+          <p className="text-[10px] font-medium uppercase tracking-[0.18em] text-text-muted">总体进度</p>
           <div className="mt-1.5 flex items-baseline gap-1">
-            <span className="text-[42px] font-bold leading-none text-text-primary tabular-nums">{stats.completionPct}</span>
+            <span className="text-[44px] font-semibold leading-none text-text-primary tabular-nums tracking-tight">{stats.completionPct}</span>
             <span className="text-base font-medium text-text-muted">%</span>
           </div>
           <p className="mt-1 text-xs text-text-muted">
@@ -161,10 +163,10 @@ function HeroSection({
           </p>
         </div>
         {hasData && (
-          <div className="text-right">
-            <p className="text-[11px] font-medium uppercase tracking-widest text-text-muted">正确率</p>
-            <div className="mt-1.5 flex items-baseline gap-1">
-              <span className="text-[42px] font-bold leading-none text-copper tabular-nums">{stats.accuracy}</span>
+          <div className="text-right animate-fade-scale" style={{ animationDelay: '0.16s' }}>
+            <p className="text-[10px] font-medium uppercase tracking-[0.18em] text-text-muted">正确率</p>
+            <div className="mt-1.5 flex items-baseline gap-1 justify-end">
+              <span className="text-[44px] font-semibold leading-none text-copper tabular-nums tracking-tight">{stats.accuracy}</span>
               <span className="text-base font-medium text-copper/60">%</span>
             </div>
             <p className="mt-1 text-xs text-text-muted">
@@ -176,8 +178,8 @@ function HeroSection({
 
       {/* Line chart */}
       {stats.dailyAccuracy.some(d => d.value > 0) && (
-        <div className="mt-6">
-          <p className="mb-3 text-[10px] font-medium tracking-wide text-text-muted">近 7 天正确率</p>
+        <div className="mt-6 animate-fade-scale" style={{ animationDelay: '0.24s' }}>
+          <p className="mb-3 text-[10px] font-medium tracking-[0.15em] text-text-muted uppercase">近 7 天正确率</p>
           <LineChart data={stats.dailyAccuracy} />
         </div>
       )}
@@ -312,7 +314,7 @@ function ContinueCard({
     <div className="mt-3 animate-reveal-up reveal-delay-2">
       <button
         onClick={() => navigate(`/practice/${info.bankId}/${info.mode}?resume=1${info.typeFilter ? `&type=${info.typeFilter}` : ''}`)}
-        className="group flex w-full items-center gap-4 rounded-2xl border border-border-subtle bg-bg-card px-5 py-4 text-left transition-all duration-300 hover:border-border-default hover:shadow-[0_8px_32px_-12px_var(--copper-glow)] active:scale-[0.985]"
+        className="btn-sheen group flex w-full items-center gap-4 rounded-2xl border border-border-subtle bg-bg-card px-5 py-4 text-left shadow-raised transition-all duration-300 hover:border-copper/25 hover:shadow-elevated active:scale-[0.985]"
       >
         <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-copper/20 bg-copper/10 text-copper transition-transform duration-300 group-hover:scale-105">
           <Icon name="play" size={20} />
@@ -354,7 +356,7 @@ function BankRow({
   return (
     <button
       onClick={onClick}
-      className={`group flex w-full items-center gap-3.5 rounded-xl border border-border-subtle bg-bg-card px-4 py-3 text-left transition-all duration-300 hover:border-border-default active:scale-[0.985] animate-reveal-up reveal-delay-${Math.min(delay + 5, 10)}`}
+      className={`group flex w-full items-center gap-3.5 rounded-xl border border-border-subtle bg-bg-card px-4 py-3 text-left shadow-raised transition-all duration-300 hover:border-copper/20 hover:shadow-elevated active:scale-[0.985] animate-reveal-up reveal-delay-${Math.min(delay + 5, 10)}`}
     >
       <div className="min-w-0 flex-1">
         <p className="text-[13px] font-semibold text-text-primary truncate">{bank.name}</p>
@@ -365,7 +367,7 @@ function BankRow({
       <div className="flex items-center gap-2.5 shrink-0">
         <div className="h-1.5 w-16 overflow-hidden rounded-full bg-bg-secondary">
           <div
-            className="h-full rounded-full bg-copper transition-all duration-700 ease-out"
+            className="h-full rounded-full bg-gradient-to-r from-copper to-copper-light animate-fill"
             style={{ width: `${Math.max(stats.progress, 3)}%` }}
           />
         </div>
@@ -380,10 +382,10 @@ function EmptyState({ onBanks }: { onBanks: () => void }) {
   return (
     <div className="mt-24 flex flex-col items-center text-center animate-reveal-up reveal-delay-1">
       <div className="relative mb-6">
-        <div className="flex h-20 w-20 items-center justify-center rounded-3xl border border-copper/20 bg-copper-glow text-copper">
+        <div className="flex h-20 w-20 items-center justify-center rounded-3xl border border-copper/20 bg-copper-glow text-copper shadow-raised">
           <Icon name="book" size={36} />
         </div>
-        <div className="absolute -bottom-1 -right-1 flex h-8 w-8 items-center justify-center rounded-full border border-border-subtle bg-bg-card shadow-sm">
+        <div className="absolute -bottom-1 -right-1 flex h-8 w-8 items-center justify-center rounded-full border border-border-subtle bg-bg-card shadow-sm animate-check-pop" style={{ animationDelay: '0.3s' }}>
           <Icon name="import" size={14} className="text-copper" />
         </div>
       </div>
@@ -393,7 +395,7 @@ function EmptyState({ onBanks }: { onBanks: () => void }) {
       </p>
       <button
         onClick={onBanks}
-        className="mt-7 rounded-2xl bg-copper px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-copper/20 transition-all hover:bg-accent-hover hover:shadow-xl hover:shadow-copper/25 active:scale-[0.97]"
+        className="btn-sheen mt-7 rounded-2xl bg-copper px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-copper/20 transition-all hover:bg-accent-hover hover:shadow-xl hover:shadow-copper/25 active:scale-[0.97]"
       >
         去导入题库
       </button>

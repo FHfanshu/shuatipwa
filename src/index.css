@@ -23,6 +23,9 @@
   --color-surface-glass: var(--surface-glass);
   --color-bg-overlay: var(--bg-overlay);
   --color-bg-code: var(--bg-code);
+
+  --shadow-raised: 0 1px 2px rgba(0,0,0,0.04), 0 4px 14px -4px var(--copper-glow);
+  --shadow-elevated: 0 8px 32px -8px rgba(0,0,0,0.10), 0 24px 60px -20px var(--copper-glow);
 }
 
 :root {
@@ -50,6 +53,9 @@
   --bg-overlay: rgba(15, 14, 12, 0.45);
   --bg-code: rgba(0, 0, 0, 0.05);
 
+  --shadow-raised: 0 1px 2px rgba(0,0,0,0.04), 0 4px 14px -4px rgba(184, 115, 51, 0.10);
+  --shadow-elevated: 0 8px 32px -8px rgba(0,0,0,0.10), 0 24px 60px -20px rgba(184, 115, 51, 0.12);
+
   --transition-speed: 200ms;
 }
 
@@ -74,6 +80,9 @@
   --surface-glass: rgba(26, 24, 22, 0.8);
   --bg-overlay: rgba(0, 0, 0, 0.55);
   --bg-code: rgba(255, 255, 255, 0.08);
+
+  --shadow-raised: 0 1px 2px rgba(0,0,0,0.20), 0 4px 14px -4px rgba(212, 149, 106, 0.12);
+  --shadow-elevated: 0 8px 32px -8px rgba(0,0,0,0.40), 0 24px 60px -20px rgba(212, 149, 106, 0.15);
 }
 
 /* ── Color Palettes ── */
@@ -358,3 +367,118 @@ html, body {
 .prose h1 { font-size: 1.25em; }
 .prose h2 { font-size: 1.125em; }
 .prose h3 { font-size: 1em; }
+
+/* ── Atmosphere: paper-like background with subtle warmth ── */
+body {
+  background-image:
+    radial-gradient(ellipse 90% 55% at 50% -12%, var(--copper-glow), transparent 70%),
+    radial-gradient(ellipse 60% 40% at 85% 95%, var(--copper-glow), transparent 60%);
+  background-attachment: fixed;
+  background-repeat: no-repeat;
+}
+
+[data-theme="dark"] body {
+  background-image:
+    radial-gradient(ellipse 90% 55% at 50% -12%, var(--copper-glow), transparent 70%),
+    radial-gradient(ellipse 50% 35% at 15% 90%, var(--copper-glow), transparent 55%);
+}
+
+/* ── Typography utilities ── */
+.font-num {
+  font-family: "Cormorant Garamond", "Noto Serif SC", Georgia, serif;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+/* ── Card depth utilities ── */
+.shadow-raised {
+  box-shadow: var(--shadow-raised);
+}
+.shadow-elevated {
+  box-shadow: var(--shadow-elevated);
+}
+
+/* ── Button sheen effect ── */
+.btn-sheen {
+  position: relative;
+  overflow: hidden;
+}
+.btn-sheen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(120deg, transparent 30%, rgba(255,255,255,0.18) 50%, transparent 70%);
+  transform: translateX(-120%);
+  transition: transform 0.6s var(--ease-out-expo);
+  pointer-events: none;
+}
+.btn-sheen:active::after {
+  transform: translateX(120%);
+  transition: transform 0.4s var(--ease-out-expo);
+}
+
+/* ── Entrance animations ── */
+@keyframes fade-scale {
+  from { opacity: 0; transform: scale(0.92); }
+  to   { opacity: 1; transform: scale(1); }
+}
+.animate-fade-scale {
+  animation: fade-scale 0.5s var(--ease-out-expo) both;
+}
+
+@keyframes slide-fade {
+  from { opacity: 0; transform: translateX(-12px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+.animate-slide-fade {
+  animation: slide-fade 0.4s var(--ease-out-expo) both;
+}
+
+/* ── Answer feedback animations ── */
+@keyframes correct-pulse {
+  0%   { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.4); }
+  70%  { box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+}
+.animate-correct-pulse {
+  animation: correct-pulse 0.6s ease-out;
+}
+
+@keyframes wrong-shake {
+  0%, 100% { transform: translateX(0); }
+  20%      { transform: translateX(-4px); }
+  40%      { transform: translateX(4px); }
+  60%      { transform: translateX(-2px); }
+  80%      { transform: translateX(2px); }
+}
+.animate-wrong-shake {
+  animation: wrong-shake 0.4s ease-in-out;
+}
+
+@keyframes check-pop {
+  0%   { opacity: 0; transform: scale(0); }
+  60%  { opacity: 1; transform: scale(1.15); }
+  100% { opacity: 1; transform: scale(1); }
+}
+.animate-check-pop {
+  animation: check-pop 0.35s var(--ease-spring) both;
+}
+
+/* ── Progress bar fill animation ── */
+@keyframes fill-right {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
+}
+.animate-fill {
+  transform-origin: left center;
+  animation: fill-right 0.8s var(--ease-out-expo) 0.15s both;
+}
+
+/* ── Bottom nav active pill transition ── */
+@keyframes pill-in {
+  from { opacity: 0; transform: scale(0.8); }
+  to   { opacity: 1; transform: scale(1); }
+}
+.animate-pill-in {
+  animation: pill-in 0.25s var(--ease-spring) both;
+}
