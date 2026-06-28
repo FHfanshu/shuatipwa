@@ -34,7 +34,7 @@ describe('BanksPage practice mode sheet', () => {
     await userEvent.click(await screen.findByText('测试题库'));
     await userEvent.click(screen.getByRole('button', { name: /随机练习/ }));
 
-    expect(await screen.findByText('全部题型 · 共 6 题，已练 2 题，未做 4 题')).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: /完整随机练习/ })).toBeEnabled();
     expect(screen.getByRole('button', { name: /完整随机练习/ })).toBeEnabled();
 
     const countInput = screen.getByLabelText('自定义随机题数');
@@ -56,8 +56,8 @@ describe('BanksPage practice mode sheet', () => {
     await userEvent.click(await screen.findByRole('button', { name: /单选题\s*22/ }));
     await userEvent.click(screen.getByRole('button', { name: /模拟考试/ }));
 
-    expect(await screen.findByText('单选题 · 共 22 题，答完后显示成绩')).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: /20 题/ }));
+    await screen.findByRole('button', { name: /20\s*题/ });
+    await userEvent.click(screen.getByRole('button', { name: /20\s*题/ }));
 
     expect(await screen.findByTestId('location')).toHaveTextContent('/practice/b1/exam?type=single&count=20');
   });
@@ -75,7 +75,7 @@ describe('BanksPage practice mode sheet', () => {
     await userEvent.click(await screen.findByText('测试题库'));
     await userEvent.click(screen.getByRole('button', { name: /随机练习/ }));
 
-    expect(await screen.findByText('全部题型 · 共 2 题，已练 2 题，未做 0 题')).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: /完整随机练习/ })).toBeEnabled();
     expect(screen.getByText('这个范围内的题目都已经做过了，可以进入完整随机练习查看记录或从总览回顾。')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /完整随机练习/ })).toBeEnabled();
     expect(screen.queryByLabelText('自定义随机题数')).not.toBeInTheDocument();

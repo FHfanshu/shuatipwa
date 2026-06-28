@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import type { FormEvent, ReactNode } from 'react';
+import type { FormEvent } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useNavigate } from 'react-router-dom';
 import { getAllBanks, renameBank, deleteBankCascade } from '../repositories/bankRepo';
@@ -263,7 +263,7 @@ function BankCard({
   return (
     <article
       onClick={onStart}
-      className="group relative overflow-hidden rounded-2xl border border-border-subtle bg-bg-card p-5 transition-all duration-300 hover:border-copper/25 hover:shadow-[0_8px_40px_-12px_var(--copper-glow)] active:scale-[0.985]"
+      className="group relative overflow-hidden rounded-2xl border border-border-subtle bg-bg-card p-5 shadow-raised transition-all duration-300 hover:border-copper/25 hover:shadow-elevated active:scale-[0.985]"
     >
       {/* Decorative corner accent */}
       <div className="absolute -right-6 -top-6 h-20 w-20 rounded-full bg-copper-glow opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
@@ -356,7 +356,7 @@ function BankCard({
               e.stopPropagation();
               onStart();
             }}
-            className="shrink-0 rounded-xl bg-copper px-4 py-2 text-xs font-semibold text-white shadow-sm transition-all hover:bg-accent-hover hover:shadow-md active:scale-[0.97]"
+            className="btn-sheen shrink-0 rounded-xl bg-copper px-4 py-2 text-xs font-semibold text-white shadow-sm transition-all hover:bg-accent-hover hover:shadow-md active:scale-[0.97]"
           >
             练习
           </button>
@@ -384,7 +384,7 @@ function EmptyState({ onImport }: { onImport: () => void }) {
       </p>
       <button
         onClick={onImport}
-        className="mt-7 rounded-2xl bg-copper px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-copper/20 transition-all hover:bg-accent-hover hover:shadow-xl hover:shadow-copper/25 active:scale-[0.97]"
+        className="btn-sheen mt-7 rounded-2xl bg-copper px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-copper/20 transition-all hover:bg-accent-hover hover:shadow-xl hover:shadow-copper/25 active:scale-[0.97]"
       >
         导入题库
       </button>
@@ -492,7 +492,7 @@ function ModeSheet({ bankId, onClose, onSelect }: {
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 backdrop-blur-sm" onClick={onClose}>
       <div
-        className="max-h-[88dvh] w-full max-w-3xl overflow-hidden rounded-t-3xl border-t border-border-subtle bg-bg-card animate-slide-up"
+        className="relative w-[82%] max-w-md h-[85vh] my-auto mr-2 bg-bg-card rounded-2xl shadow-elevated border border-border-subtle flex flex-col overflow-hidden animate-slide-in-right"
         onClick={e => e.stopPropagation()}
       >
         <div className="mx-auto mt-6 h-1 w-10 rounded-full bg-border-default" />
@@ -566,64 +566,97 @@ function ModeSheet({ bankId, onClose, onSelect }: {
             aria-hidden={view !== 'random'}
           >
             <SheetBackButton onClick={() => setView('modes')} />
-            <SheetTitle icon="shuffle" title="随机练习" subtitle={`${typeLabel} · 共 ${totalCount} 题，已练 ${answeredCount} 题，未做 ${unansweredCount} 题`} />
 
-            <SheetSection label="模式">
-              <SheetChoiceRow
-                icon="list"
-                title="完整随机练习"
-                desc="保留完整题单和历史记录，可从题目总览查看已做状态"
+            {/* ── Stats hero ── */}
+            <div className="flex items-start gap-3 animate-fade-scale">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-copper/10 text-copper border border-copper/15">
+                <Icon name="shuffle" size={20} />
+              </div>
+              <div className="min-w-0 flex-1">
+                <h3 className="font-display text-xl font-semibold text-text-primary">随机练习</h3>
+                <p className="mt-0.5 text-xs leading-relaxed text-text-muted">{typeLabel}</p>
+              </div>
+            </div>
+
+            {/* ── Stat pills ── */}
+            <div className="mt-4 grid grid-cols-3 gap-2 animate-fade-scale" style={{ animationDelay: '0.06s' }}>
+              <StatPill label="总题" value={totalCount} />
+              <StatPill label="已练" value={answeredCount} />
+              <StatPill label="未做" value={unansweredCount} accent />
+            </div>
+
+            {/* ── 完整随机练习 ── */}
+            <div className="mt-6 animate-fade-scale" style={{ animationDelay: '0.12s' }}>
+              <p className="text-[10px] font-medium uppercase tracking-[0.15em] text-text-muted mb-2.5">模式</p>
+              <button
                 onClick={() => onSelect('random', selectedType || undefined)}
                 disabled={totalCount === 0}
-              />
-            </SheetSection>
+                className="btn-sheen group flex w-full items-center gap-4 rounded-2xl border border-border-subtle bg-bg-card px-4 py-4 text-left shadow-raised transition-all hover:border-copper/25 hover:shadow-elevated active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45"
+              >
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-copper/10 text-copper transition-transform group-hover:scale-105">
+                  <Icon name="list" size={18} />
+                </div>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-sm font-semibold text-text-primary">完整随机练习</span>
+                  <span className="block text-xs leading-relaxed text-text-muted mt-0.5">保留完整题单和历史记录，可从题目总览查看已做状态</span>
+                </span>
+                <Icon name="chevron-right" size={16} className="shrink-0 text-text-muted transition-transform group-hover:translate-x-0.5" />
+              </button>
+            </div>
 
-            <SheetSection label="随机抽题">
-              {randomOptions.map(n => (
-                <SheetChoiceRow
-                  key={n}
-                  icon="shuffle"
-                  title={n === unansweredCount ? '全部未做题' : `随机 ${n} 题`}
-                  desc="只从未做题中抽取，记录仍写入同一份进度"
-                  onClick={() => onSelect('random', selectedType || undefined, { randomCount: n })}
-                />
-              ))}
+            {/* ── 随机抽题 ── */}
+            <div className="mt-6 animate-fade-scale" style={{ animationDelay: '0.18s' }}>
+              <p className="text-[10px] font-medium uppercase tracking-[0.15em] text-text-muted mb-2.5">随机抽题</p>
 
-              {unansweredCount > 0 ? (
-                <div className="rounded-2xl border border-border-subtle bg-bg-card p-4">
+              {unansweredCount === 0 ? (
+                <div className="rounded-2xl bg-bg-secondary px-4 py-4 text-sm text-text-secondary leading-relaxed">
+                  这个范围内的题目都已经做过了，可以进入完整随机练习查看记录或从总览回顾。
+                </div>
+              ) : (
+                <div className="grid grid-cols-2 gap-2.5">
+                  {randomOptions.map((n, i) => (
+                    <RandomChoiceCard
+                      key={n}
+                      count={n}
+                      isAllUnanswered={n === unansweredCount}
+                      delay={0.22 + i * 0.04}
+                      onClick={() => onSelect('random', selectedType || undefined, { randomCount: n })}
+                    />
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* ── 自定义题数 ── */}
+            {unansweredCount > 0 && (
+              <div className="mt-5 animate-fade-scale" style={{ animationDelay: '0.28s' }}>
+                <div className="rounded-2xl border border-border-subtle bg-bg-card p-4 shadow-raised">
                   <div className="flex items-center gap-3">
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-bg-secondary text-copper">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-copper/10 text-copper">
                       <Icon name="shuffle" size={18} />
                     </div>
                     <div className="min-w-0 flex-1">
                       <label htmlFor="bank-random-count-input" className="block text-sm font-medium text-text-primary">自定义随机题数</label>
-                      <span className="block text-xs text-text-muted">最多可抽 {unansweredCount} 题</span>
+                      <span className="block text-xs text-text-muted mt-0.5">最多可抽 {unansweredCount} 题</span>
                     </div>
                   </div>
-                  <div className="mt-3 flex items-center gap-2.5">
-                    <input
-                      id="bank-random-count-input"
-                      type="number"
+                  <div className="mt-3.5 flex items-center gap-2.5">
+                    <StepperInput
+                      value={randomDraftCount}
                       min={1}
                       max={unansweredCount}
-                      value={randomDraftCount}
-                      onChange={event => setRandomDraftCount(Number(event.target.value))}
-                      className="min-w-0 w-20 rounded-xl border border-border-default bg-bg-primary px-3 py-2.5 text-center text-sm font-medium text-text-primary outline-none transition-all focus:border-accent focus:ring-4 focus:ring-accent/10"
+                      onChange={setRandomDraftCount}
                     />
                     <button
                       onClick={() => onSelect('random', selectedType || undefined, { randomCount: customRandomCount })}
-                      className="flex-1 rounded-xl bg-accent px-4 py-2.5 text-sm font-medium text-white transition-all active:scale-[0.98] active:bg-accent-hover"
+                      className="btn-sheen flex-1 rounded-xl bg-accent px-4 py-2.5 text-sm font-semibold text-white transition-all active:scale-[0.98] active:bg-accent-hover"
                     >
                       开始
                     </button>
                   </div>
                 </div>
-              ) : (
-                <div className="rounded-2xl bg-bg-secondary px-4 py-3.5 text-sm text-text-secondary">
-                  这个范围内的题目都已经做过了，可以进入完整随机练习查看记录或从总览回顾。
-                </div>
-              )}
-            </SheetSection>
+              </div>
+            )}
           </div>
 
           <div
@@ -631,28 +664,50 @@ function ModeSheet({ bankId, onClose, onSelect }: {
             aria-hidden={view !== 'exam'}
           >
             <SheetBackButton onClick={() => setView('modes')} />
-            <SheetTitle icon="exam" title="模拟考试" subtitle={`${typeLabel} · 共 ${totalCount} 题，答完后显示成绩`} />
 
-            <SheetSection label="题量">
+            {/* ── Stats hero ── */}
+            <div className="flex items-start gap-3 animate-fade-scale">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-copper/10 text-copper border border-copper/15">
+                <Icon name="exam" size={20} />
+              </div>
+              <div className="min-w-0 flex-1">
+                <h3 className="font-display text-xl font-semibold text-text-primary">模拟考试</h3>
+                <p className="mt-0.5 text-xs leading-relaxed text-text-muted">{typeLabel} · 答完后显示成绩</p>
+              </div>
+            </div>
+
+            {/* ── Stat pills ── */}
+            <div className="mt-4 grid grid-cols-2 gap-2 animate-fade-scale" style={{ animationDelay: '0.06s' }}>
+              <StatPill label="总题" value={totalCount} />
+              <StatPill label="已练" value={answeredCount} />
+            </div>
+
+            {/* ── 题量选择 ── */}
+            <div className="mt-6 animate-fade-scale" style={{ animationDelay: '0.12s' }}>
+              <p className="text-[10px] font-medium uppercase tracking-[0.15em] text-text-muted mb-2.5">题量</p>
+
               {examOptions.length === 0 ? (
-                <div className="rounded-2xl bg-bg-secondary px-4 py-3.5 text-sm text-text-secondary">
+                <div className="rounded-2xl bg-bg-secondary px-4 py-4 text-sm text-text-secondary">
                   题库为空，无法开始考试。
                 </div>
-              ) : null}
-              {examOptions.map(n => (
-                <SheetChoiceRow
-                  key={n}
-                  icon={n === totalCount ? 'list' : 'shuffle'}
-                  title={`${n} 题`}
-                  desc={n === totalCount ? '全部题目' : `随机抽取 ${n} 题`}
-                  onClick={() => onSelect('exam', selectedType || undefined, { examCount: n })}
-                />
-              ))}
-            </SheetSection>
+              ) : (
+                <div className="grid grid-cols-2 gap-2.5">
+                  {examOptions.map((n, i) => (
+                    <ExamChoiceCard
+                      key={n}
+                      count={n}
+                      isAll={n === totalCount}
+                      delay={0.16 + i * 0.04}
+                      onClick={() => onSelect('exam', selectedType || undefined, { examCount: n })}
+                    />
+                  ))}
+                </div>
+              )}
+            </div>
 
-            <div className="mt-5 rounded-2xl bg-accent/10 border border-accent/25 px-4 py-3.5">
-              <div className="text-sm text-text-secondary flex items-start gap-2">
-                <Icon name="info" size={16} className="mt-0.5 shrink-0" />
+            <div className="mt-5 rounded-2xl bg-copper-glow border border-copper/15 px-4 py-3.5 animate-fade-scale" style={{ animationDelay: '0.24s' }}>
+              <div className="text-sm text-text-secondary flex items-start gap-2 leading-relaxed">
+                <Icon name="info" size={16} className="mt-0.5 shrink-0 text-copper" />
                 <span>考试模式下，答完所有题后才会显示成绩。答错的题会自动加入错题本。</span>
               </div>
             </div>
@@ -665,63 +720,128 @@ function ModeSheet({ bankId, onClose, onSelect }: {
 
 function SheetBackButton({ onClick }: { onClick: () => void }) {
   return (
-    <button onClick={onClick} className="mb-4 flex items-center gap-1 text-sm text-accent">
+    <button onClick={onClick} className="mb-4 flex items-center gap-1 text-sm text-accent transition-opacity hover:opacity-80 active:scale-[0.97]">
       <Icon name="arrow-left" size={16} /> 返回
     </button>
   );
 }
 
-function SheetTitle({ icon, title, subtitle }: { icon: string; title: string; subtitle: string }) {
+/* ── Stat Pill ── */
+function StatPill({ label, value, accent }: { label: string; value: number; accent?: boolean }) {
   return (
-    <div className="flex items-start gap-3">
-      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-bg-secondary text-copper">
-        <Icon name={icon} size={20} />
-      </div>
-      <div className="min-w-0">
-        <h3 className="font-display text-xl font-semibold text-text-primary">{title}</h3>
-        <p className="mt-1 text-xs leading-relaxed text-text-muted">{subtitle}</p>
-      </div>
+    <div className={`rounded-xl border px-3 py-2.5 text-center ${accent ? 'border-copper/20 bg-copper-glow' : 'border-border-subtle bg-bg-secondary'}`}>
+      <div className={`text-xl font-semibold tabular-nums tracking-tight leading-none ${accent ? 'text-copper' : 'text-text-primary'}`}>{value}</div>
+      <div className="mt-1 text-[10px] font-medium uppercase tracking-[0.12em] text-text-muted">{label}</div>
     </div>
   );
 }
 
-function SheetSection({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <div className="mt-5">
-      <p className="text-xs font-medium text-text-muted mb-2">{label}</p>
-      <div className="space-y-1">{children}</div>
-    </div>
-  );
-}
-
-function SheetChoiceRow({
-  icon,
-  title,
-  desc,
+/* ── Random Choice Card ── */
+function RandomChoiceCard({
+  count,
+  isAllUnanswered,
+  delay,
   onClick,
-  disabled,
 }: {
-  icon: string;
-  title: string;
-  desc: string;
+  count: number;
+  isAllUnanswered: boolean;
+  delay: number;
   onClick: () => void;
-  disabled?: boolean;
 }) {
   return (
     <button
       onClick={onClick}
-      disabled={disabled}
-      className="flex w-full items-center gap-4 rounded-2xl px-4 py-3.5 text-left transition-all hover:bg-copper-glow active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:bg-transparent"
+      className="group relative flex flex-col items-center justify-center gap-1 rounded-2xl border border-border-subtle bg-bg-card px-3 py-4 shadow-raised transition-all hover:border-copper/25 hover:shadow-elevated active:scale-[0.97] animate-fade-scale"
+      style={{ animationDelay: `${delay}s` }}
     >
-      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-bg-secondary text-copper">
-        <Icon name={icon} size={18} />
+      {isAllUnanswered && (
+        <span className="absolute top-2 right-2 rounded-full bg-copper/10 px-1.5 py-0.5 text-[9px] font-semibold text-copper">全部</span>
+      )}
+      <div className="flex items-baseline gap-0.5">
+        <span className="text-2xl font-semibold tabular-nums tracking-tight text-text-primary leading-none">{count}</span>
       </div>
-      <span className="min-w-0 flex-1">
-        <span className="block text-sm font-medium text-text-primary">{title}</span>
-        <span className="block text-xs leading-relaxed text-text-muted">{desc}</span>
+      <span className="text-[11px] font-medium text-text-muted">
+        {isAllUnanswered ? '全部未做题' : '随机抽取'}
       </span>
-      <Icon name="chevron-right" size={16} className="shrink-0 text-text-muted" />
     </button>
+  );
+}
+
+/* ── Exam Choice Card ── */
+function ExamChoiceCard({
+  count,
+  isAll,
+  delay,
+  onClick,
+}: {
+  count: number;
+  isAll: boolean;
+  delay: number;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      onClick={onClick}
+      className="group relative flex flex-col items-center justify-center gap-1 rounded-2xl border border-border-subtle bg-bg-card px-3 py-4 shadow-raised transition-all hover:border-copper/25 hover:shadow-elevated active:scale-[0.97] animate-fade-scale"
+      style={{ animationDelay: `${delay}s` }}
+    >
+      {isAll && (
+        <span className="absolute top-2 right-2 rounded-full bg-copper/10 px-1.5 py-0.5 text-[9px] font-semibold text-copper">全部</span>
+      )}
+      <div className="flex items-baseline gap-0.5">
+        <span className="text-2xl font-semibold tabular-nums tracking-tight text-text-primary leading-none">{count}</span>
+        <span className="text-xs font-medium text-text-muted">题</span>
+      </div>
+      <span className="text-[11px] font-medium text-text-muted">
+        {isAll ? '全部题目' : '随机抽取'}
+      </span>
+    </button>
+  );
+}
+
+/* ── Stepper Input ── */
+function StepperInput({
+  value,
+  min,
+  max,
+  onChange,
+}: {
+  value: number;
+  min: number;
+  max: number;
+  onChange: (value: number) => void;
+}) {
+  const clamp = (v: number) => Math.min(Math.max(v, min), max);
+  return (
+    <div className="flex items-center rounded-xl border border-border-default bg-bg-primary overflow-hidden">
+      <button
+        type="button"
+        onClick={() => onChange(clamp(value - 1))}
+        disabled={value <= min}
+        className="flex h-10 w-9 items-center justify-center text-text-muted transition-colors hover:text-copper active:bg-bg-secondary disabled:opacity-30"
+        aria-label="减少"
+      >
+        <Icon name="x" size={14} className="rotate-45" />
+      </button>
+      <input
+        id="bank-random-count-input"
+        type="number"
+        min={min}
+        max={max}
+        value={value}
+        onChange={event => onChange(Number(event.target.value))}
+        className="min-w-0 w-12 bg-transparent text-center text-sm font-semibold tabular-nums text-text-primary outline-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+      />
+      <button
+        type="button"
+        onClick={() => onChange(clamp(value + 1))}
+        disabled={value >= max}
+        className="flex h-10 w-9 items-center justify-center text-text-muted transition-colors hover:text-copper active:bg-bg-secondary disabled:opacity-30"
+        aria-label="增加"
+      >
+        <Icon name="check" size={14} />
+      </button>
+    </div>
   );
 }
 
