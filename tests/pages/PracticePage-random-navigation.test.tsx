@@ -89,7 +89,7 @@ describe('random mode navigation', () => {
 
     // Wait for auto-advance to next question
     await waitFor(() => {
-      expect(screen.getByText('上一题')).not.toBeDisabled();
+      expect(screen.getByRole('button', { name: '上一题' })).not.toBeDisabled();
     }, { timeout: 2000 });
 
     // Move to next unanswered question
@@ -97,7 +97,7 @@ describe('random mode navigation', () => {
     await screen.findByText(/题目/);
 
     // Now go back — prev button should work (goes to previously answered question)
-    const prevBtn = screen.getByRole('button', { name: /上一题/ });
+    const prevBtn = screen.getByRole('button', { name: '上一题' });
     expect(prevBtn).not.toBeDisabled();
     await userEvent.click(prevBtn);
 

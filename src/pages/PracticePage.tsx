@@ -15,6 +15,7 @@ import QuestionCard from '../components/QuestionCard';
 import QuestionOverview from '../components/QuestionOverview';
 import Icon from '../components/Icon';
 import CompletionScreen from '../components/CompletionScreen';
+import { PracticeShell, PracticeNavButton, PracticeProgressCenter, PracticeEmptyState, PracticeLoading, PracticeErrorState } from '../components/PracticeShell';
 import type { Question } from '../types';
 
 const OVERVIEW_FAB_SIZE = 48;
@@ -391,30 +392,16 @@ export default function PracticePage() {
   const modeIcon = mode === 'exam' ? 'exam' : mode === 'wrong' ? 'x-circle' : mode === 'favorite' ? 'star' : 'book';
 
   if (loading) {
-    return (
-      <div className="flex items-center justify-center h-64">
-        <div className="text-text-muted">加载中...</div>
-      </div>
-    );
+    return <PracticeLoading />;
   }
 
   if (error) {
     return (
-      <div className="px-4 pt-4">
-        <button onClick={() => navigate(-1)} className="text-accent text-sm mb-4 flex items-center gap-1">
-          <Icon name="arrow-left" size={16} /> 返回
-        </button>
-        <div className="flex flex-col items-center justify-center h-[60vh]">
-          <Icon name="alert-circle" size={56} className="text-red-400 mb-4" />
-          <div className="text-lg font-medium text-text-secondary">{error}</div>
-          <button
-            onClick={() => setRetryCount(c => c + 1)}
-            className="mt-4 px-6 py-2.5 bg-accent text-white rounded-xl text-sm font-medium active:bg-accent-hover"
-          >
-            重试
-          </button>
-        </div>
-      </div>
+      <PracticeErrorState
+        error={error}
+        onRetry={() => setRetryCount(c => c + 1)}
+        onBack={() => navigate(-1)}
+      />
     );
   }
 
@@ -432,26 +419,16 @@ export default function PracticePage() {
       : mode === 'random'
         ? '这个范围内的题目已经都练过了'
         : '先去练习一些题目吧';
+    const emptyIconColor = mode === 'wrong' ? 'emerald' as const : 'muted' as const;
 
     return (
-      <div className="px-4 pt-4">
-        <button onClick={() => navigate(-1)} className="text-accent text-sm mb-4 flex items-center gap-1">
-          <Icon name="arrow-left" size={16} /> 返回
-        </button>
-        <div className="flex flex-col items-center justify-center h-[60vh]">
-          <Icon
-            name={emptyIcon}
-            size={56}
-            className={mode === 'wrong' ? 'text-emerald-500 mb-4' : 'text-text-muted mb-4'}
-          />
-          <div className="text-lg font-medium text-text-secondary">
-            {emptyTitle}
-          </div>
-          <p className="text-sm text-text-secondary mt-2">
-            {emptySubtitle}
-          </p>
-        </div>
-      </div>
+      <PracticeEmptyState
+        icon={emptyIcon}
+        title={emptyTitle}
+        subtitle={emptySubtitle}
+        iconColor={emptyIconColor}
+        onBack={() => navigate(-1)}
+      />
     );
   }
 
@@ -463,81 +440,54 @@ export default function PracticePage() {
   const currentQuestion = questions[currentIndex];
 
   return (
-    <div className="flex flex-col h-dvh bg-bg-primary">
-      {/* 顶部栏 */}
-      <div className="bg-bg-card border-b border-border-subtle px-4 py-3 flex items-center justify-between shrink-0">
-        <button onClick={() => navigate(-1)} className="text-accent text-sm flex items-center gap-1">
-          <Icon name="arrow-left" size={16} /> 返回
-        </button>
-        <div className="text-sm font-medium text-text-secondary flex items-center gap-1">
-          <Icon name={modeIcon} size={16} /> {modeLabel}{typeLabel ? ` · ${typeLabel}` : ''}
-        </div>
-        <div className="text-sm text-text-secondary">
-          {progressText}
-        </div>
-      </div>
+    <PracticeShell
+      modeLabel={modeLabel}
+      modeIcon={modeIcon}
+      typeLabel={typeLabel}
+      progressText={progressText}
+      progressRatio={progressRatio}
+      onBack={() => navigate(-1)}
+      footer={
+        <>
+          <PracticeNavButton
+            direction="prev"
+            disabled={prevDisabled}
+            onClick={goPrev}
+          >
+            上一题
+          </PracticeNavButton>
 
-      {/* 进度条 */}
-      <div className="h-1 bg-border-default shrink-0">
-        <div
-          className="h-full bg-accent transition-all duration-300"
-          style={{ width: `${progressRatio * 100}%` }}
-        />
-      </div>
+          <PracticeProgressCenter
+            progressRatio={progressRatio}
+          />
 
-      {/* 题目卡片 */}
-      <div className="flex-1 overflow-y-auto overscroll-contain px-4 py-4 min-h-0">
-        <QuestionCard
-          key={`${currentQuestion.id}:${currentIndex}`}
-          question={currentQuestion}
-          bankId={bankId!}
-          index={currentIndex}
-          total={questions.length}
-          counterText={positionText}
-          onAnswer={status => handleAnswer(currentIndex, status)}
-          onAutoAdvance={handleAutoAdvance}
-          onStateChange={state => handleSaveQuestionState(currentIndex, state)}
-          onStateReset={() => handleResetQuestionState(currentIndex)}
-          savedState={questionStates.get(currentIndex)}
-          showAnswerImmediately={mode !== 'exam'}
-          allowRedo={mode === 'wrong'}
-          onOverlayOpenChange={setQuestionOverlayOpen}
-        />
-      </div>
-
-      {/* 底部导航 */}
-      <div className="bg-bg-card border-t border-border-subtle px-4 pt-3 pb-5 flex items-center gap-3 shrink-0 safe-area-bottom">
-        <button
-          onClick={goPrev}
-          disabled={prevDisabled}
-          className="px-4 py-2.5 bg-bg-secondary text-text-secondary rounded-xl text-sm font-medium disabled:opacity-30 active:bg-border-default flex items-center gap-1 transition-colors"
-        >
-          <Icon name="arrow-left" size={14} /> 上一题
-        </button>
-
-        <div className="flex-1 flex flex-col items-center justify-center px-2">
-          <div className="text-sm font-medium text-text-secondary mb-1">
-            {progressText}
-          </div>
-          <div className="w-full h-1 bg-border-default rounded-full overflow-hidden">
-            <div
-              className="h-full bg-accent rounded-full transition-all"
-              style={{ width: `${progressRatio * 100}%` }}
-            />
-          </div>
-        </div>
-
-        <button
-          onClick={showFinishButton ? () => setShowCompletion(true) : goNext}
-          disabled={showFinishButton ? false : nextDisabled}
-          className={showFinishButton
-            ? "px-4 py-2.5 bg-accent text-white rounded-xl text-sm font-medium active:bg-accent-hover active:scale-[0.98] transition-all flex items-center gap-1"
-            : "px-4 py-2.5 bg-accent text-white rounded-xl text-sm font-medium disabled:opacity-30 active:bg-accent-hover active:scale-[0.98] transition-all flex items-center gap-1"
-          }
-        >
-          {showFinishButton ? '结束' : '下一题'} <Icon name="arrow-right" size={14} />
-        </button>
-      </div>
+          <PracticeNavButton
+            direction="next"
+            disabled={showFinishButton ? false : nextDisabled}
+            onClick={showFinishButton ? () => setShowCompletion(true) : goNext}
+            variant={showFinishButton ? 'finish' : 'primary'}
+          >
+            {showFinishButton ? '结束' : '下一题'}
+          </PracticeNavButton>
+        </>
+      }
+    >
+      <QuestionCard
+        key={`${currentQuestion.id}:${currentIndex}`}
+        question={currentQuestion}
+        bankId={bankId!}
+        index={currentIndex}
+        total={questions.length}
+        counterText={positionText}
+        onAnswer={status => handleAnswer(currentIndex, status)}
+        onAutoAdvance={handleAutoAdvance}
+        onStateChange={state => handleSaveQuestionState(currentIndex, state)}
+        onStateReset={() => handleResetQuestionState(currentIndex)}
+        savedState={questionStates.get(currentIndex)}
+        showAnswerImmediately={mode !== 'exam'}
+        allowRedo={mode === 'wrong'}
+        onOverlayOpenChange={setQuestionOverlayOpen}
+      />
 
       {/* 悬浮总览按钮 */}
       {!showOverview && !questionOverlayOpen && (
@@ -550,7 +500,7 @@ export default function PracticePage() {
           onPointerMove={handleOverviewFabPointerMove}
           onPointerUp={finishOverviewFabDrag}
           onPointerCancel={finishOverviewFabDrag}
-          className="fixed z-30 w-12 h-12 touch-none cursor-grab rounded-full bg-accent text-white shadow-[0_18px_36px_-18px_var(--copper-glow)] active:cursor-grabbing active:bg-accent-hover flex items-center justify-center transition-transform active:scale-95"
+          className="fixed z-30 w-12 h-12 touch-none cursor-grab rounded-full bg-accent text-white shadow-elevated active:cursor-grabbing active:bg-accent-hover flex items-center justify-center transition-transform active:scale-95"
           style={overviewFabPosition ? { left: overviewFabPosition.x, top: overviewFabPosition.y } : undefined}
         >
           <Icon name="list" size={22} />
@@ -567,6 +517,6 @@ export default function PracticePage() {
           onClose={() => setShowOverview(false)}
         />
       )}
-    </div>
+    </PracticeShell>
   );
 }

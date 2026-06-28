@@ -410,30 +410,25 @@ export default function QuestionCard({ question, bankId, index, total, counterTe
   };
 
   return (
-    <div className="bg-bg-card rounded-2xl border border-border-subtle p-5">
+    <div className="bg-bg-card rounded-2xl border border-border-subtle p-4 shadow-raised animate-fade-scale" style={{ animationDuration: '0.3s' }}>
       {/* 头部 */}
-      <div className="flex items-start justify-between gap-3 mb-4">
-        <div className="flex min-w-0 flex-wrap items-center gap-2">
-          <span className="inline-flex items-center rounded-lg bg-bg-secondary px-2.5 py-1.5 font-mono text-sm font-semibold leading-none text-text-secondary">
+      <div className="flex items-start justify-between gap-2.5 mb-4">
+        <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+          <span className="inline-flex items-center rounded-lg bg-bg-secondary px-2 py-0.5 font-mono text-xs font-semibold leading-none text-text-secondary tabular-nums">
             {counterText ?? `${index + 1}/${total}`}
           </span>
-          <div className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-sm font-semibold leading-none ${typeMeta.badge}`}>
+          <div className={`inline-flex items-center gap-1.5 rounded-lg border px-2 py-0.5 text-xs font-semibold leading-none ${typeMeta.badge}`}>
             <span className={`h-1.5 w-1.5 rounded-full ${typeMeta.dot}`} />
             <span>{typeMeta.label}</span>
           </div>
-          {question.tags?.map(tag => (
-            <span key={tag} className="text-xs px-2 py-0.5 rounded-full bg-bg-secondary text-text-secondary">
-              {tag}
-            </span>
-          ))}
         </div>
         <button
           onClick={toggleFavorite}
           disabled={favoriteSaving}
-          className="active:scale-95 transition-transform text-accent disabled:opacity-50"
+          className="flex h-8 w-8 items-center justify-center rounded-lg transition-all active:scale-90 text-accent disabled:opacity-50 hover:bg-accent/8 shrink-0"
           title={isFavorite ? '取消收藏' : '收藏'}
         >
-          <Icon name={isFavorite ? 'star' : 'star-empty'} size={24} />
+          <Icon name={isFavorite ? 'star' : 'star-empty'} size={20} />
         </button>
       </div>
 
@@ -444,7 +439,7 @@ export default function QuestionCard({ question, bankId, index, total, counterTe
       )}
 
       {/* 题干 */}
-      <div className="text-base font-medium text-text-primary mb-4 leading-relaxed whitespace-pre-wrap">
+      <div className="text-[15px] font-medium text-text-primary mb-4 leading-[1.75] whitespace-pre-wrap">
         {question.question}
       </div>
 
@@ -462,21 +457,28 @@ export default function QuestionCard({ question, bankId, index, total, counterTe
             const isCorrect = question.answer.includes(key);
             const isActiveExplanation = activeOptionExplanationKey === key;
             let optionClass = 'border-border-default bg-bg-card hover:border-accent/40';
+            let keyClass = 'bg-bg-secondary text-text-secondary';
 
             if (submitted && showAnswerImmediately) {
               if (isCorrect && selected) {
-                optionClass = 'border-emerald-500/70 bg-emerald-500/10 text-text-primary';
+                optionClass = 'border-emerald-500/60 bg-emerald-500/8 text-text-primary animate-correct-pulse';
+                keyClass = 'bg-emerald-500 text-white';
               } else if (isCorrect && !selected) {
-                optionClass = 'border-emerald-500/40 bg-emerald-500/5 text-emerald-600 dark:text-emerald-400';
+                optionClass = 'border-emerald-500/35 bg-emerald-500/5 text-emerald-600 dark:text-emerald-400';
+                keyClass = 'bg-emerald-500/15 text-emerald-500';
               } else if (selected && !isCorrect) {
-                optionClass = 'border-red-500/70 bg-red-500/10 text-text-primary';
+                optionClass = 'border-red-500/60 bg-red-500/8 text-text-primary animate-wrong-shake';
+                keyClass = 'bg-red-500 text-white';
               } else {
-                optionClass = 'border-border-default bg-bg-secondary opacity-60';
+                optionClass = 'border-border-subtle bg-bg-secondary/50 opacity-50';
+                keyClass = 'bg-bg-secondary text-text-muted';
               }
             } else if (submitted && !showAnswerImmediately) {
-              optionClass = selected ? 'border-accent bg-accent/10 text-accent' : 'border-border-default bg-bg-card opacity-60';
+              optionClass = selected ? 'border-accent bg-accent/10 text-accent' : 'border-border-default bg-bg-card opacity-50';
+              keyClass = selected ? 'bg-accent text-white' : 'bg-bg-secondary text-text-muted';
             } else if (selected) {
-              optionClass = 'border-accent bg-accent/10 text-accent ring-2 ring-accent/20';
+              optionClass = 'border-accent bg-accent/8 text-text-primary';
+              keyClass = 'bg-accent text-white';
             }
 
             if (isActiveExplanation) {
@@ -489,12 +491,14 @@ export default function QuestionCard({ question, bankId, index, total, counterTe
                 onClick={() => handleOptionAction(key)}
                 disabled={!isQuestionReady || (submitted && !canOpenImportedOptionExplanation)}
                 aria-label={`${key}. ${value}`}
-                className={`w-full text-left px-4 py-3 rounded-xl border-2 transition-all flex items-start gap-3 ${optionClass}`}
+                className={`w-full text-left px-3 py-2.5 rounded-xl border transition-all flex items-center gap-2.5 ${optionClass}`}
               >
-                <span className="font-bold text-sm mt-0.5 shrink-0">{key}</span>
+                <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-xs font-bold transition-colors ${keyClass}`}>
+                  {key}
+                </span>
                 <span className="text-sm leading-relaxed flex-1">{value}</span>
                 {hasImportedOptionExplanations && (
-                  <Icon name="lightbulb" size={14} className={`mt-0.5 shrink-0 ${isActiveExplanation ? 'text-accent' : 'text-text-muted/50'}`} />
+                  <Icon name="lightbulb" size={14} className={`shrink-0 ${isActiveExplanation ? 'text-accent' : 'text-text-muted/50'}`} />
                 )}
               </button>
             );
@@ -504,20 +508,29 @@ export default function QuestionCard({ question, bankId, index, total, counterTe
 
       {/* 判断题选项 */}
       {question.type === 'judge' && (
-        <div className="grid grid-cols-2 gap-3 mb-4">
+        <div className="grid grid-cols-2 gap-2.5 mb-4">
           {[{ key: 'true', label: '正确' }, { key: 'false', label: '错误' }].map(({ key, label }) => {
             const selected = userAnswer.includes(key);
             const isCorrect = question.answer.includes(key);
             const isActiveExplanation = activeOptionExplanationKey === key;
             let cls = 'border-border-default bg-bg-card text-text-primary';
+            let iconCls = 'text-text-muted';
             if (submitted && showAnswerImmediately) {
-              if (isCorrect) cls = 'border-emerald-500/70 bg-emerald-500/10 text-text-primary';
-              else if (selected) cls = 'border-red-500/70 bg-red-500/10 text-text-primary';
-              else cls = 'border-border-default bg-bg-secondary opacity-60';
+              if (isCorrect) {
+                cls = 'border-emerald-500/60 bg-emerald-500/8 text-text-primary';
+                iconCls = 'text-emerald-500';
+              }
+              else if (selected) {
+                cls = 'border-red-500/60 bg-red-500/8 text-text-primary';
+                iconCls = 'text-red-500';
+              }
+              else cls = 'border-border-subtle bg-bg-secondary/50 opacity-50';
             } else if (submitted && !showAnswerImmediately) {
-              cls = selected ? 'border-accent bg-accent/10 ring-2 ring-accent/20' : 'border-border-default bg-bg-card opacity-60';
+              cls = selected ? 'border-accent bg-accent/10' : 'border-border-default bg-bg-card opacity-50';
+              iconCls = selected ? 'text-accent' : 'text-text-muted';
             } else if (selected) {
-              cls = 'border-accent bg-accent/10 ring-2 ring-accent/20';
+              cls = 'border-accent bg-accent/8 text-text-primary';
+              iconCls = 'text-accent';
             }
             if (isActiveExplanation) {
               cls += ' !border-l-[3px] !border-l-accent';
@@ -527,10 +540,10 @@ export default function QuestionCard({ question, bankId, index, total, counterTe
                 key={key}
                 onClick={() => handleOptionAction(key)}
                 disabled={!isQuestionReady || (submitted && !canOpenImportedOptionExplanation)}
-                className={`py-4 rounded-xl border-2 text-base font-medium transition-all flex items-center justify-center gap-2 ${cls}`}
+                className={`py-3.5 rounded-xl border transition-all flex flex-col items-center justify-center gap-1.5 ${cls}`}
               >
-                <Icon name={key === 'true' ? 'check' : 'x'} size={18} />
-                {label}
+                <Icon name={key === 'true' ? 'check' : 'x'} size={20} className={iconCls} />
+                <span className="text-sm font-medium">{label}</span>
                 {hasImportedOptionExplanations && (
                   <Icon name="lightbulb" size={14} className={isActiveExplanation ? 'text-accent' : 'text-text-muted/50'} />
                 )}
@@ -572,7 +585,7 @@ export default function QuestionCard({ question, bankId, index, total, counterTe
             onChange={e => setBlankInput(e.target.value)}
             disabled={submitted || !isQuestionReady}
             placeholder={question.type === 'blank' ? '请输入答案...' : '请输入你的回答...'}
-            className="w-full border border-border-default rounded-xl px-4 py-3 text-sm focus:border-accent focus:ring-4 focus:ring-accent/10 focus:outline-none resize-none disabled:bg-bg-secondary bg-bg-card text-text-primary placeholder:text-text-muted transition-all"
+            className="w-full border border-border-default rounded-xl px-4 py-3 text-sm focus:border-accent focus:ring-4 focus:ring-accent/10 focus:outline-none resize-none disabled:bg-bg-secondary/50 bg-bg-card text-text-primary placeholder:text-text-muted transition-all"
             rows={question.type === 'short' ? 4 : 2}
           />
         </div>
@@ -580,13 +593,13 @@ export default function QuestionCard({ question, bankId, index, total, counterTe
 
       {/* 提交按钮 */}
       {!submitted && (
-        <div className="space-y-2">
+        <div className="space-y-2.5">
           {(guidanceHint || guidanceError) && (
             <div
-              className={`rounded-xl border px-3.5 py-2.5 text-sm leading-relaxed ${
+              className={`rounded-xl border px-3.5 py-3 text-sm leading-relaxed ${
                 guidanceError
                   ? 'border-red-500/25 bg-red-500/10 text-red-500'
-                  : 'border-accent/20 bg-accent/10 text-text-primary'
+                  : 'border-accent/20 bg-accent/8 text-text-primary'
               }`}
             >
               <div className="flex items-start gap-2">
@@ -598,7 +611,7 @@ export default function QuestionCard({ question, bankId, index, total, counterTe
           <button
             onClick={openGuidance}
             disabled={!isQuestionReady || guidanceLoading}
-            className="w-full py-3 bg-bg-secondary text-text-secondary border border-border-subtle font-medium rounded-xl active:scale-[0.98] disabled:opacity-40 transition-all flex items-center justify-center gap-2"
+            className="w-full py-2.5 bg-bg-secondary text-text-secondary border border-border-subtle font-medium rounded-xl text-sm active:scale-[0.98] disabled:opacity-40 transition-all flex items-center justify-center gap-2 hover:border-accent/30 hover:text-accent"
           >
             {guidanceLoading ? (
               <span className="inline-block h-4 w-4 rounded-full border-2 border-text-muted border-t-transparent animate-spin" />
@@ -614,7 +627,7 @@ export default function QuestionCard({ question, bankId, index, total, counterTe
               (question.type !== 'blank' && question.type !== 'short' && userAnswer.length === 0) ||
               ((question.type === 'blank' || question.type === 'short') && !blankInput.trim())
             }
-            className="w-full py-3 bg-accent text-white font-medium rounded-xl active:bg-accent-hover disabled:opacity-40 disabled:active:bg-accent transition-colors"
+            className="btn-sheen w-full py-3 bg-accent text-white font-semibold rounded-xl active:bg-accent-hover disabled:opacity-40 disabled:active:bg-accent transition-colors"
           >
             提交答案
           </button>
@@ -625,34 +638,36 @@ export default function QuestionCard({ question, bankId, index, total, counterTe
       {submitted && showAnswerImmediately && (
         <div className="mt-4 space-y-3">
           {isSelfGrade && (
-            <div className="bg-accent/10 border border-accent/25 rounded-xl p-4">
-              <div className="text-sm font-medium text-text-primary mb-2">参考答案：</div>
-              <div className="text-sm text-text-secondary whitespace-pre-wrap">{question.answer.join(' / ')}</div>
-              <div className="mt-3 flex gap-2">
+            <div className="bg-accent/8 border border-accent/20 rounded-xl p-4">
+              <div className="text-xs font-medium uppercase tracking-wider text-text-muted mb-2">参考答案</div>
+              <div className="text-sm text-text-primary whitespace-pre-wrap leading-relaxed">{question.answer.join(' / ')}</div>
+              <div className="mt-3.5 flex gap-2">
                 <button
                   onClick={() => handleSelfGrade('correct')}
                   disabled={savingRecord}
-                  className={`px-4 py-2 rounded-lg text-sm font-medium transition-all active:scale-[0.98] disabled:opacity-50 flex items-center gap-1 ${status === 'correct' ? 'bg-emerald-500 text-white' : 'bg-bg-card border border-emerald-500/35 text-emerald-500'}`}
+                  className={`flex-1 py-2.5 rounded-xl text-sm font-medium transition-all active:scale-[0.98] disabled:opacity-50 flex items-center justify-center gap-1.5 ${status === 'correct' ? 'bg-emerald-500 text-white shadow-sm' : 'bg-bg-card border border-emerald-500/30 text-emerald-500'}`}
                 >
-                  <Icon name="check" size={14} /> 我答对了
+                  <Icon name="check" size={15} /> 我答对了
                 </button>
                 <button
                   onClick={() => handleSelfGrade('wrong')}
                   disabled={savingRecord}
-                  className={`px-4 py-2 rounded-lg text-sm font-medium transition-all active:scale-[0.98] disabled:opacity-50 flex items-center gap-1 ${status === 'wrong' ? 'bg-red-500 text-white' : 'bg-bg-card border border-red-500/35 text-red-500'}`}
+                  className={`flex-1 py-2.5 rounded-xl text-sm font-medium transition-all active:scale-[0.98] disabled:opacity-50 flex items-center justify-center gap-1.5 ${status === 'wrong' ? 'bg-red-500 text-white shadow-sm' : 'bg-bg-card border border-red-500/30 text-red-500'}`}
                 >
-                  <Icon name="x" size={14} /> 我答错了
+                  <Icon name="x" size={15} /> 我答错了
                 </button>
               </div>
             </div>
           )}
 
           {!isSelfGrade && (
-            <div className={`flex items-center gap-2 px-4 py-3 rounded-xl transition-all duration-200 ${status === 'correct' ? 'bg-emerald-500/15 text-emerald-500 animate-[fade-out_0.4s_ease-in_0.05s_forwards]' : 'bg-red-500/10 text-red-500'}`}>
-              <Icon name={status === 'correct' ? 'check-circle' : 'x-circle'} size={20} />
-              <span className="font-medium">{status === 'correct' ? '正确' : '回答错误'}</span>
+            <div className={`flex items-center gap-2.5 px-4 py-3.5 rounded-xl transition-all duration-200 ${status === 'correct' ? 'bg-emerald-500/12 text-emerald-500 animate-[fadeOut_0.4s_ease-in_0.05s_forwards]' : 'bg-red-500/10 text-red-500 animate-wrong-shake'}`}>
+              <Icon name={status === 'correct' ? 'check-circle' : 'x-circle'} size={20} className="animate-check-pop shrink-0" />
+              <span className="font-semibold">{status === 'correct' ? '正确' : '回答错误'}</span>
               {status === 'wrong' && (
-                <span className="ml-auto text-sm">正确答案: {question.answer.join(', ')}</span>
+                <span className="ml-auto text-xs text-text-secondary">
+                  正确答案 <span className="font-semibold text-text-primary">{question.answer.join(', ')}</span>
+                </span>
               )}
             </div>
           )}
@@ -679,7 +694,7 @@ export default function QuestionCard({ question, bankId, index, total, counterTe
               onClick={() => {
                 handleAIExplanation();
               }}
-              className="w-full py-3 bg-accent/10 text-accent border border-accent/25 rounded-xl text-sm font-medium active:scale-[0.98] transition-all flex items-center justify-center gap-2"
+              className="btn-sheen w-full py-3 bg-accent/8 text-accent border border-accent/20 rounded-xl text-sm font-medium active:scale-[0.98] transition-all flex items-center justify-center gap-2 hover:bg-accent/12"
             >
               <Icon name="lightbulb" size={16} />
               AI 解析
@@ -689,7 +704,7 @@ export default function QuestionCard({ question, bankId, index, total, counterTe
           {allowRedo && (
             <button
               onClick={handleRedo}
-              className="w-full py-3 bg-bg-secondary text-text-secondary border border-border-subtle rounded-xl text-sm font-medium active:scale-[0.98] transition-all flex items-center justify-center gap-2"
+              className="w-full py-3 bg-bg-secondary text-text-secondary border border-border-subtle rounded-xl text-sm font-medium active:scale-[0.98] transition-all flex items-center justify-center gap-2 hover:text-accent"
             >
               <Icon name="redo" size={16} />
               再做一次
@@ -698,7 +713,7 @@ export default function QuestionCard({ question, bankId, index, total, counterTe
         </div>
       )}
       {submitted && !showAnswerImmediately && (
-        <div className="mt-4 bg-bg-secondary border border-border-subtle rounded-xl p-3 text-center text-sm text-text-secondary">
+        <div className="mt-4 bg-bg-secondary/60 border border-border-subtle rounded-xl p-3.5 text-center text-sm text-text-secondary">
           答案已提交
         </div>
       )}
@@ -706,21 +721,21 @@ export default function QuestionCard({ question, bankId, index, total, counterTe
       {/* 解析悬浮窗 */}
       {showExplanation && question.explanation && (
         <div className="fixed inset-0 z-[100] flex items-end justify-center" onClick={closeExplanation}>
-          <div className="absolute inset-0 bg-overlay" />
+          <div className="absolute inset-0 bg-overlay backdrop-blur-sm" />
           <div
-            className="relative bg-bg-card rounded-t-2xl w-full max-w-3xl h-[60vh] flex flex-col animate-slide-up border-t border-border-subtle"
+            className="relative bg-bg-card rounded-t-2xl w-full max-w-3xl h-[60vh] flex flex-col animate-slide-up border-t border-border-subtle shadow-elevated"
             onClick={e => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between px-4 py-3 border-b border-border-subtle">
-              <h3 className="text-base font-semibold text-text-primary flex items-center gap-2">
+            <div className="flex items-center justify-between px-5 py-3.5 border-b border-border-subtle">
+              <h3 className="font-display text-lg font-semibold text-text-primary flex items-center gap-2">
                 <Icon name="lightbulb" size={18} className="text-accent" />
                 解析
               </h3>
-              <button onClick={closeExplanation} className="p-1 active:bg-bg-secondary rounded-lg">
-                <Icon name="x" size={20} className="text-text-muted" />
+              <button onClick={closeExplanation} className="flex h-8 w-8 items-center justify-center rounded-lg text-text-muted transition-colors hover:bg-bg-secondary hover:text-text-secondary">
+                <Icon name="x" size={18} />
               </button>
             </div>
-            <div className="flex-1 overflow-y-auto px-4 py-4">
+            <div className="flex-1 overflow-y-auto px-5 py-4 scrollbar-hide">
               <div className="text-sm text-text-primary leading-relaxed prose prose-sm max-w-none">
                 <ReactMarkdown>{question.explanation || ''}</ReactMarkdown>
               </div>
@@ -732,33 +747,33 @@ export default function QuestionCard({ question, bankId, index, total, counterTe
       {/* AI 解析悬浮窗 */}
       {(aiExplanation || aiLoading || aiError) && (
         <div className="fixed inset-0 z-[100] flex items-end justify-center" onClick={closeExplanation}>
-          <div className="absolute inset-0 bg-overlay" />
+          <div className="absolute inset-0 bg-overlay backdrop-blur-sm" />
           <div
-            className="relative bg-bg-card rounded-t-2xl w-full max-w-3xl h-[60vh] flex flex-col animate-slide-up border-t border-border-subtle"
+            className="relative bg-bg-card rounded-t-2xl w-full max-w-3xl h-[60vh] flex flex-col animate-slide-up border-t border-border-subtle shadow-elevated"
             onClick={e => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between px-4 py-3 border-b border-border-subtle">
-              <h3 className="text-base font-semibold text-text-primary flex items-center gap-2">
+            <div className="flex items-center justify-between px-5 py-3.5 border-b border-border-subtle">
+              <h3 className="font-display text-lg font-semibold text-text-primary flex items-center gap-2">
                 <Icon name="lightbulb" size={18} className="text-accent" />
                 AI 解析
               </h3>
               <div className="flex items-center gap-1">
-                <button onClick={() => handleAIExplanation(true)} className="p-1.5 active:bg-bg-secondary rounded-lg" title="重新生成">
-                  <Icon name="refresh-cw" size={16} className="text-text-muted" />
+                <button onClick={() => handleAIExplanation(true)} className="flex h-8 w-8 items-center justify-center rounded-lg text-text-muted transition-colors hover:bg-bg-secondary hover:text-accent" title="重新生成">
+                  <Icon name="refresh-cw" size={16} />
                 </button>
-                <button onClick={closeExplanation} className="p-1.5 active:bg-bg-secondary rounded-lg">
-                  <Icon name="x" size={20} className="text-text-muted" />
+                <button onClick={closeExplanation} className="flex h-8 w-8 items-center justify-center rounded-lg text-text-muted transition-colors hover:bg-bg-secondary hover:text-text-secondary">
+                  <Icon name="x" size={18} />
                 </button>
               </div>
             </div>
-            <div className="flex-1 overflow-y-auto px-4 py-4">
+            <div className="flex-1 overflow-y-auto px-5 py-4 scrollbar-hide">
               {aiLoading && !aiExplanation ? (
-                <div className="flex items-center justify-center gap-2 py-8 text-text-muted">
-                  <span className="inline-block w-5 h-5 border-2 border-accent border-t-transparent rounded-full animate-spin" />
+                <div className="flex flex-col items-center justify-center gap-3 py-12 text-text-muted">
+                  <span className="inline-block w-6 h-6 border-2 border-accent border-t-transparent rounded-full animate-spin" />
                   <span className="text-sm">正在生成解析...</span>
                 </div>
               ) : aiError ? (
-                <div className="text-sm text-red-500 py-4 text-center">{aiError}</div>
+                <div className="text-sm text-red-500 py-8 text-center">{aiError}</div>
               ) : (
                 <div className="text-sm text-text-primary leading-relaxed prose prose-sm max-w-none">
                   <ReactMarkdown>{aiExplanation}</ReactMarkdown>

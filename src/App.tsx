@@ -12,22 +12,32 @@ import SettingsPage from './pages/SettingsPage';
 
 function AppLayout() {
   const location = useLocation();
-  const hideNav = location.pathname.startsWith('/practice/') || location.pathname.startsWith('/wrong/');
+  const isFullscreen = location.pathname.startsWith('/practice/') || location.pathname.startsWith('/wrong/');
+
+  if (isFullscreen) {
+    return (
+      <>
+        <NetworkStatus />
+        <Routes>
+          <Route path="/practice/:bankId/:mode" element={<PracticePage />} />
+          <Route path="/wrong/:bankId" element={<WrongPage />} />
+        </Routes>
+      </>
+    );
+  }
 
   return (
     <div className="min-h-dvh bg-bg-primary max-w-3xl mx-auto relative border-x border-border-subtle/50 shadow-[0_24px_80px_-60px_var(--copper-glow)]">
       <NetworkStatus />
-      <main className={hideNav ? '' : 'pb-20'}>
+      <main className="pb-20">
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/banks" element={<BanksPage />} />
           <Route path="/import" element={<ImportPage />} />
-          <Route path="/practice/:bankId/:mode" element={<PracticePage />} />
-          <Route path="/wrong/:bankId" element={<WrongPage />} />
           <Route path="/settings" element={<SettingsPage />} />
         </Routes>
       </main>
-      {!hideNav && <BottomNav />}
+      <BottomNav />
     </div>
   );
 }

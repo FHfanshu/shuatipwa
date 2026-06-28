@@ -114,7 +114,7 @@ describe('QuestionCard', () => {
 
     expect(await db.records.count()).toBe(0);
     expect(onAnswer).not.toHaveBeenCalled();
-    expect(screen.getByText('参考答案：')).toBeInTheDocument();
+    expect(screen.getByText('参考答案')).toBeInTheDocument();
 
     await userEvent.click(screen.getByRole('button', { name: /我答错了/ }));
 
