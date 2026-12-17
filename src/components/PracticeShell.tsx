@@ -8,6 +8,8 @@ interface PracticeShellProps {
   progressText: string;
   progressRatio: number;
   onBack: () => void;
+  soundEnabled?: boolean;
+  onToggleSound?: () => void;
   children: ReactNode;
   footer: ReactNode;
 }
@@ -19,6 +21,8 @@ export function PracticeShell({
   progressText,
   progressRatio,
   onBack,
+  soundEnabled,
+  onToggleSound,
   children,
   footer,
 }: PracticeShellProps) {
@@ -43,9 +47,24 @@ export function PracticeShell({
             </span>
           </div>
 
-          {/* 右侧：进度 */}
-          <div className="text-xs font-medium text-text-muted tabular-nums shrink-0 text-right">
-            {progressText}
+          {/* 右侧：进度 + 音效开关 */}
+          <div className="flex items-center gap-1.5 shrink-0">
+            {onToggleSound && (
+              <button
+                type="button"
+                onClick={onToggleSound}
+                aria-label={soundEnabled ? '静音刷题音效' : '开启刷题音效'}
+                title={soundEnabled ? '静音' : '开启音效'}
+                className={`flex h-8 w-8 items-center justify-center rounded-xl transition-all hover:bg-bg-secondary active:scale-[0.95] ${
+                  soundEnabled ? 'text-copper' : 'text-text-muted'
+                }`}
+              >
+                <Icon name={soundEnabled ? 'volume-2' : 'volume-x'} size={16} />
+              </button>
+            )}
+            <div className="text-xs font-medium text-text-muted tabular-nums text-right">
+              {progressText}
+            </div>
           </div>
         </div>
 

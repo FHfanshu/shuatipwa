@@ -4,6 +4,7 @@ import type { Question, AnswerStatus } from '../types';
 import { checkAnswer } from '../domain/answerJudge';
 import { loadCachedExplanation, generateExplanation, generateGuidance, type GuidanceChatMessage } from '../services/aiService';
 import { savePracticeAnswer } from '../services/practiceAnswerService';
+import { playSound } from '../services/soundService';
 import { isFavorited, toggleFavorite as toggleFavoriteRepo } from '../repositories/favoriteRepo';
 import Icon from './Icon';
 import ReactMarkdown from 'react-markdown';
@@ -195,6 +196,7 @@ export default function QuestionCard({ question, bankId, index, total, counterTe
 
   const toggleOption = (opt: string) => {
     if (submitted) return;
+    playSound('tap');
 
     if (question.type === 'single' || question.type === 'judge') {
       setUserAnswer([opt]);

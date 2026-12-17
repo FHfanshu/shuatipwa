@@ -13,6 +13,7 @@ import { getAIConfig, saveAIConfig } from '../repositories/settingsRepo';
 import { fetchModels } from '../services/aiService';
 import { fetchLatestVersion, applyUpdate } from '../services/versionService';
 import ModelSelect from '../components/ModelSelect';
+import SoundSettingsSection from '../components/SoundSettingsSection';
 
 function Collapse({ open, children }: { open: boolean; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -417,6 +418,9 @@ export default function SettingsPage() {
             </div>
           </div>
         </Section>
+
+        {/* 刷题音效 */}
+        <SoundSettingsSection />
 
         {/* 数据 */}
         <Section title="数据">

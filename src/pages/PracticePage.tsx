@@ -10,6 +10,7 @@ import {
   restoreFromRecords,
 } from '../services/practiceService';
 import { saveLastPracticeSession, loadLastPracticeSession } from '../services/practiceSessionStore';
+import { getSoundSettings, playSound, saveSoundSettings, subscribeSoundSettings } from '../services/soundService';
 import { getQuestionsByIds } from '../repositories/questionRepo';
 import QuestionCard from '../components/QuestionCard';
 import QuestionOverview from '../components/QuestionOverview';
@@ -114,7 +115,9 @@ export default function PracticePage() {
   );
   const [restored, setRestored] = useState(false);
   const [questionStates, setQuestionStates] = useState<Map<number, QuestionState>>(new Map());
+  const [soundEnabled, setSoundEnabled] = useState(() => getSoundSettings().enabled);
   const lastSavedRef = useRef<string>('');
+  const streakRef = useRef(0);
   const overviewFabDragRef = useRef<OverviewFabDrag | null>(null);
   const suppressOverviewFabClickRef = useRef(false);
 
@@ -253,8 +256,28 @@ export default function PracticePage() {
     };
   }, []);
 
+  useEffect(() => subscribeSoundSettings(s => setSoundEnabled(s.enabled)), []);
+
+  const handleToggleSound = useCallback(() => {
+    const next = saveSoundSettings({ enabled: !getSoundSettings().enabled });
+    if (next.enabled) {
+      playSound('tap', { force: true });
+    }
+  }, []);
+
   const handleAnswer = useCallback((index: number, status: AnswerStatus) => {
     setResults(prev => ({ ...prev, [index]: status }));
+    if (status === 'correct') {
+      streakRef.current += 1;
+      if (streakRef.current % 5 === 0) {
+        playSound('streak', { streak: streakRef.current });
+      } else {
+        playSound('correct', { streak: streakRef.current });
+      }
+    } else if (status === 'wrong') {
+      streakRef.current = 0;
+      playSound('wrong');
+    }
   }, []);
 
   const handleSaveQuestionState = useCallback((index: number, state: QuestionState) => {
@@ -447,6 +470,8 @@ export default function PracticePage() {
       progressText={progressText}
       progressRatio={progressRatio}
       onBack={() => navigate(-1)}
+      soundEnabled={soundEnabled}
+      onToggleSound={handleToggleSound}
       footer={
         <>
           <PracticeNavButton
@@ -464,7 +489,7 @@ export default function PracticePage() {
           <PracticeNavButton
             direction="next"
             disabled={showFinishButton ? false : nextDisabled}
-            onClick={showFinishButton ? () => setShowCompletion(true) : goNext}
+            onClick={showFinishButton ? () => { playSound('complete'); setShowCompletion(true); } : goNext}
             variant={showFinishButton ? 'finish' : 'primary'}
           >
             {showFinishButton ? '结束' : '下一题'}

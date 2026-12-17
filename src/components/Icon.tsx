@@ -44,6 +44,8 @@ import {
   Eye,
   EyeOff,
   Search,
+  Volume2,
+  VolumeX,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
@@ -100,6 +102,8 @@ const ICON_MAP: Record<string, LucideIcon> = {
   eye: Eye,
   'eye-off': EyeOff,
   search: Search,
+  'volume-2': Volume2,
+  'volume-x': VolumeX,
 };
 
 const Icon: FC<IconProps> = ({ name, className = '', size = 20 }) => {

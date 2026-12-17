@@ -77,6 +77,14 @@ export default defineConfig(({ mode }) => {
                 expiration: { maxEntries: 10, maxAgeSeconds: 60 * 60 },
               },
             },
+            {
+              urlPattern: /\/sounds\/.*\.(mp3|ogg|wav)$/i,
+              handler: 'CacheFirst',
+              options: {
+                cacheName: 'sound-packs-cache',
+                expiration: { maxEntries: 40, maxAgeSeconds: 60 * 60 * 24 * 30 },
+              },
+            },
           ],
         },
       }),
