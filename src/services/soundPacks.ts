@@ -1,6 +1,6 @@
 export type SoundEvent = 'tap' | 'correct' | 'wrong' | 'streak' | 'complete';
 
-export type SoundPackId = 'copper' | 'mechanical' | 'arcade' | 'roblox' | 'brainrot';
+export type SoundPackId = 'copper' | 'mechanical' | 'arcade' | 'roblox' | 'brainrot' | 'cn-brainrot';
 
 export interface SoundPackMeta {
   id: SoundPackId;
@@ -102,6 +102,42 @@ export const SOUND_PACKS: SoundPackMeta[] = [
         'sounds/brainrot/67.mp3',
         'sounds/brainrot/yippee.mp3',
         'sounds/brainrot/tung-tung.mp3',
+      ],
+    },
+  },
+  {
+    id: 'cn-brainrot',
+    name: '简中烂梗',
+    tag: '简中脑腐',
+    tagTone: 'meme',
+    description: '曼波、哈基米、奶龙、你干嘛、芭比Q、回答我、牢大 Man、歪比巴卜、雪花飘飘随机轰炸',
+    samples: {
+      tap: ['sounds/cn-brainrot/ji.mp3', 'sounds/cn-brainrot/manbo.mp3'],
+      correct: [
+        'sounds/cn-brainrot/manbo.mp3',
+        'sounds/cn-brainrot/hajimi.mp3',
+        'sounds/cn-brainrot/nailong.mp3',
+        'sounds/cn-brainrot/man.mp3',
+        'sounds/cn-brainrot/social-credit.mp3',
+      ],
+      wrong: [
+        'sounds/cn-brainrot/niganma.mp3',
+        'sounds/cn-brainrot/bbq.mp3',
+        'sounds/cn-brainrot/huidaw.mp3',
+        'sounds/cn-brainrot/waibibabo.mp3',
+        'sounds/cn-brainrot/xiehuapiaopiao.mp3',
+      ],
+      streak: [
+        'sounds/cn-brainrot/hajimi.mp3',
+        'sounds/cn-brainrot/nailong.mp3',
+        'sounds/cn-brainrot/chaojixiaorou.mp3',
+        'sounds/cn-brainrot/chinese-gong.mp3',
+      ],
+      complete: [
+        'sounds/cn-brainrot/chaojixiaorou.mp3',
+        'sounds/cn-brainrot/social-credit.mp3',
+        'sounds/cn-brainrot/chinese-gong.mp3',
+        'sounds/cn-brainrot/nailong.mp3',
       ],
     },
   },

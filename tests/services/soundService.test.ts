@@ -15,13 +15,14 @@ describe('soundService', () => {
     resetSoundServiceForTests();
   });
 
-  it('exposes 5 sound packs including normal and meme packs', () => {
+  it('exposes 6 sound packs including normal, global meme, and cn brainrot packs', () => {
     expect(SOUND_PACKS.map(p => p.id)).toEqual([
       'copper',
       'mechanical',
       'arcade',
       'roblox',
       'brainrot',
+      'cn-brainrot',
     ]);
   });
 
