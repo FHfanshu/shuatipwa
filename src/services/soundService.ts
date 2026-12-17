@@ -2,7 +2,6 @@ import {
   SOUND_PACKS,
   getSoundPackMeta,
   isValidSoundPackId,
-  playSynthSound,
   type SoundEvent,
   type SoundPackId,
 } from './soundPacks';
@@ -13,7 +12,7 @@ export type { SoundEvent, SoundPackId };
 export interface SoundSettings {
   enabled: boolean;
   packId: SoundPackId;
-  /** 0.0 – 1.0 */
+  /** 0.1 – 1.0 */
   volume: number;
 }
 
@@ -33,9 +32,11 @@ let audioCtx: AudioContext | null = null;
 let masterGain: GainNode | null = null;
 let compressor: DynamicsCompressorNode | null = null;
 
-// Sample cache: url -> AudioBuffer | null (null = known missing/failed, skip retrying)
+// Decoded AudioBuffer cache (url -> AudioBuffer | null)
 const sampleCache = new Map<string, AudioBuffer | null>();
 const sampleInFlight = new Map<string, Promise<AudioBuffer | null>>();
+// Avoid repeating the exact same random clip twice in a row
+const lastPickedByKey = new Map<string, string>();
 
 function clampVolume(v: unknown): number {
   const n = typeof v === 'number' ? v : Number(v);
@@ -105,9 +106,9 @@ function getAudioGraph(volume: number): { ctx: AudioContext; dest: AudioNode } |
   if (!audioCtx) {
     audioCtx = new AudioCtx();
     compressor = audioCtx.createDynamicsCompressor();
-    compressor.threshold.value = -10;
-    compressor.knee.value = 18;
-    compressor.ratio.value = 6;
+    compressor.threshold.value = -8;
+    compressor.knee.value = 16;
+    compressor.ratio.value = 5;
     compressor.attack.value = 0.003;
     compressor.release.value = 0.15;
 
@@ -146,7 +147,6 @@ async function loadSampleBuffer(ctx: AudioContext, url: string): Promise<AudioBu
         return null;
       }
       const contentType = resp.headers.get('content-type') || '';
-      // Avoid decoding SPA HTML fallback when sample file does not exist
       if (contentType.includes('text/html')) {
         sampleCache.set(url, null);
         return null;
@@ -167,12 +167,49 @@ async function loadSampleBuffer(ctx: AudioContext, url: string): Promise<AudioBu
   return task;
 }
 
+function pickCandidate(packId: SoundPackId, event: SoundEvent, candidates: string[]): string {
+  if (candidates.length <= 1) return candidates[0];
+  const key = `${packId}:${event}`;
+  const last = lastPickedByKey.get(key);
+  const pool = last ? candidates.filter(c => c !== last) : candidates;
+  const chosen = pool[Math.floor(Math.random() * pool.length)] ?? candidates[0];
+  lastPickedByKey.set(key, chosen);
+  return chosen;
+}
+
+function startBuffer(
+  ctx: AudioContext,
+  dest: AudioNode,
+  buffer: AudioBuffer,
+  playbackRate: number
+) {
+  const src = ctx.createBufferSource();
+  src.buffer = buffer;
+  src.playbackRate.value = playbackRate;
+  src.connect(dest);
+  src.start();
+}
+
+/** Preload all audio clips of a sound pack into memory for 0ms playback. */
+export function preloadSoundPack(packId: SoundPackId): void {
+  if (typeof fetch !== 'function') return;
+  const settings = getSoundSettings();
+  const graph = getAudioGraph(settings.volume);
+  if (!graph) return;
+
+  const pack = getSoundPackMeta(packId);
+  const uniquePaths = new Set(Object.values(pack.samples).flat());
+  for (const rel of uniquePaths) {
+    void loadSampleBuffer(graph.ctx, resolveAssetUrl(rel));
+  }
+}
+
 export interface PlaySoundOptions {
   /** Override pack (useful for Settings preview). */
   packId?: SoundPackId;
   /** Play even if sound is globally muted (Settings preview). */
   force?: boolean;
-  /** Consecutive correct streak for pitch escalation. */
+  /** Consecutive correct streak for subtle pitch escalation on normal packs. */
   streak?: number;
 }
 
@@ -181,33 +218,34 @@ export function playSound(event: SoundEvent, options?: PlaySoundOptions): void {
   if (!options?.force && !settings.enabled) return;
 
   const graph = getAudioGraph(settings.volume);
-  if (!graph) return;
+  if (!graph || typeof fetch !== 'function') return;
 
   const packId = options?.packId ?? settings.packId;
-  const streak = options?.streak ?? 1;
   const pack = getSoundPackMeta(packId);
-  const sampleCandidates = pack.samples?.[event];
+  const candidates = pack.samples[event];
+  if (!candidates || candidates.length === 0) return;
 
-  if (sampleCandidates && sampleCandidates.length > 0 && typeof fetch === 'function') {
-    const chosenRel = sampleCandidates[Math.floor(Math.random() * sampleCandidates.length)];
-    const url = resolveAssetUrl(chosenRel);
-    const cached = sampleCache.get(url);
+  const chosenRel = pickCandidate(packId, event, candidates);
+  const url = resolveAssetUrl(chosenRel);
 
-    if (cached) {
-      const src = graph.ctx.createBufferSource();
-      src.buffer = cached;
-      src.connect(graph.dest);
-      src.start();
-      return;
-    }
+  const streak = options?.streak ?? 1;
+  const playbackRate =
+    event === 'correct' && pack.pitchScaleOnStreak && streak > 1
+      ? Math.min(1.18, 1 + (streak - 1) * 0.03)
+      : 1;
 
-    if (cached === undefined) {
-      // Kick off background fetch for next play, immediately fall back to synth so there's 0ms lag
-      void loadSampleBuffer(graph.ctx, url);
-    }
+  const cached = sampleCache.get(url);
+  if (cached) {
+    startBuffer(graph.ctx, graph.dest, cached, playbackRate);
+    return;
   }
+  if (cached === null) return;
 
-  playSynthSound(graph.ctx, graph.dest, packId, event, streak);
+  void loadSampleBuffer(graph.ctx, url).then(decoded => {
+    if (decoded) {
+      startBuffer(graph.ctx, graph.dest, decoded, playbackRate);
+    }
+  });
 }
 
 /** Reset cached state (for unit tests). */
@@ -216,6 +254,7 @@ export function resetSoundServiceForTests(): void {
   listeners.clear();
   sampleCache.clear();
   sampleInFlight.clear();
+  lastPickedByKey.clear();
   audioCtx = null;
   masterGain = null;
   compressor = null;

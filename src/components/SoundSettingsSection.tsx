@@ -4,6 +4,7 @@ import {
   SOUND_PACKS,
   getSoundSettings,
   playSound,
+  preloadSoundPack,
   saveSoundSettings,
   subscribeSoundSettings,
   type SoundEvent,
@@ -41,6 +42,7 @@ export default function SoundSettingsSection() {
 
   const handleSelectPack = (packId: SoundPackId) => {
     saveSoundSettings({ packId });
+    preloadSoundPack(packId);
     playSound('correct', { packId, force: true, streak: 1 });
   };
 
