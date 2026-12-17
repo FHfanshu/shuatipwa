@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useMemo } from 'react';
+import { createPortal } from 'react-dom';
 import type { Question, AnswerStatus } from '../types';
 import { checkAnswer } from '../domain/answerJudge';
 import { loadCachedExplanation, generateExplanation, generateGuidance, type GuidanceChatMessage } from '../services/aiService';
@@ -719,7 +720,7 @@ export default function QuestionCard({ question, bankId, index, total, counterTe
       )}
 
       {/* 解析悬浮窗 */}
-      {showExplanation && question.explanation && (
+      {showExplanation && question.explanation && createPortal(
         <div className="fixed inset-0 z-[100] flex items-end justify-center" onClick={closeExplanation}>
           <div className="absolute inset-0 bg-overlay backdrop-blur-sm" />
           <div
@@ -741,11 +742,12 @@ export default function QuestionCard({ question, bankId, index, total, counterTe
               </div>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
       {/* AI 解析悬浮窗 */}
-      {(aiExplanation || aiLoading || aiError) && (
+      {(aiExplanation || aiLoading || aiError) && createPortal(
         <div className="fixed inset-0 z-[100] flex items-end justify-center" onClick={closeExplanation}>
           <div className="absolute inset-0 bg-overlay backdrop-blur-sm" />
           <div
@@ -782,7 +784,8 @@ export default function QuestionCard({ question, bankId, index, total, counterTe
               )}
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
     </div>

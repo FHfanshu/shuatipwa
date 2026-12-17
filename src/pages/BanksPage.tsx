@@ -502,6 +502,7 @@ function ModeSheet({ bankId, onClose, onSelect }: {
         >
           <div
             className="max-h-[calc(88dvh-1.5rem)] w-full shrink-0 overflow-y-auto p-6 pt-5 pb-8"
+            inert={view !== 'modes'}
             aria-hidden={view !== 'modes'}
           >
             <h3 className="font-display text-xl font-semibold text-text-primary">选择练习</h3>
@@ -563,6 +564,7 @@ function ModeSheet({ bankId, onClose, onSelect }: {
 
           <div
             className="max-h-[calc(88dvh-1.5rem)] w-full shrink-0 overflow-y-auto p-6 pt-5 pb-8"
+            inert={view !== 'random'}
             aria-hidden={view !== 'random'}
           >
             <SheetBackButton onClick={() => setView('modes')} />
@@ -661,6 +663,7 @@ function ModeSheet({ bankId, onClose, onSelect }: {
 
           <div
             className="max-h-[calc(88dvh-1.5rem)] w-full shrink-0 overflow-y-auto p-6 pt-5 pb-8"
+            inert={view !== 'exam'}
             aria-hidden={view !== 'exam'}
           >
             <SheetBackButton onClick={() => setView('modes')} />
