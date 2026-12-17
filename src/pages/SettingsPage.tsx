@@ -11,7 +11,7 @@ import { BUILD_INFO, formatBuildTime } from '../utils/buildInfo';
 import { AI_PROMPT } from '../utils/aiPrompt';
 import { getAIConfig, saveAIConfig } from '../repositories/settingsRepo';
 import { fetchModels } from '../services/aiService';
-import { fetchLatestVersion, applyUpdate } from '../services/versionService';
+import { fetchLatestVersion, applyUpdate, isNewerVersion } from '../services/versionService';
 import ModelSelect from '../components/ModelSelect';
 import SoundSettingsSection from '../components/SoundSettingsSection';
 
@@ -507,7 +507,7 @@ export default function SettingsPage() {
                 showToast('success', '正在检查更新...');
                 const latest = await fetchLatestVersion();
                 setChecking(false);
-                if (latest && latest !== BUILD_INFO.version) {
+                if (latest && isNewerVersion(latest, BUILD_INFO.version)) {
                   setLatestVersion(latest);
                   showToast('success', `发现新版本 v${latest}`);
                 } else {
