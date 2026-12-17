@@ -110,7 +110,7 @@ export const SOUND_PACKS: SoundPackMeta[] = [
     name: '简中烂梗',
     tag: '简中脑腐',
     tagTone: 'meme',
-    description: '嘎嘎滴辣虾、奶娃大笑、叮咚鸡、曼波、哈基米、奶龙、你干嘛、芭比Q、回答我随机轰炸',
+    description: '降调嘎嘎滴辣虾、奶娃大笑、叮咚鸡、曼波、哈基米、奶龙、你干嘛、回答我随机轰炸',
     samples: {
       tap: ['sounds/cn-brainrot/ji.mp3', 'sounds/cn-brainrot/manbo.mp3'],
       correct: [
@@ -125,10 +125,7 @@ export const SOUND_PACKS: SoundPackMeta[] = [
       wrong: [
         'sounds/cn-brainrot/naiwa.mp3',
         'sounds/cn-brainrot/niganma.mp3',
-        'sounds/cn-brainrot/bbq.mp3',
         'sounds/cn-brainrot/huidaw.mp3',
-        'sounds/cn-brainrot/waibibabo.mp3',
-        'sounds/cn-brainrot/xiehuapiaopiao.mp3',
       ],
       streak: [
         'sounds/cn-brainrot/gagadilaxia.mp3',
@@ -142,7 +139,6 @@ export const SOUND_PACKS: SoundPackMeta[] = [
         'sounds/cn-brainrot/naiwa.mp3',
         'sounds/cn-brainrot/chaojixiaorou.mp3',
         'sounds/cn-brainrot/social-credit.mp3',
-        'sounds/cn-brainrot/chinese-gong.mp3',
       ],
     },
   },
